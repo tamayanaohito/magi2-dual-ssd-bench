@@ -25,7 +25,7 @@ def run():
     if not __debug__ or sys.platform!='win32':raise SystemExit('Windows Python with assertions required')
     p=argparse.ArgumentParser()
     p.add_argument('--gpu',type=int,nargs='+',required=True,help='one or two nvidia-smi indices')
-    p.add_argument('--storage',choices=('single','stripe'),required=True)
+    p.add_argument('--storage',choices=('single','stripe','bounded'),required=True)
     p.add_argument('--schedule',choices=('mapped','split7'),help='two GPUs only, defaults to split7')
     p.add_argument('--check',action='store_true')
     args=p.parse_args()
@@ -33,7 +33,7 @@ def run():
     if args.schedule and len(args.gpu)!=2:p.error('schedule requires two GPUs')
     if not shutil.which('ffmpeg') or not (work/'dual/backend/rows.py').exists():p.error('install ffmpeg and prepare the engine first')
     if shutil.disk_usage(work).free < 10<<30:p.error('need >=10 GiB free in checkout')
-    if args.storage=='stripe':
+    if args.storage in ('stripe','bounded'):
         sys.path.insert(0,str(work))
         import magi29stripe as reader
         for i in range(4,40):reader.meta(i)

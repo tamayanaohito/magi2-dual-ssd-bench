@@ -17,6 +17,8 @@ try {
     if ($LASTEXITCODE) { throw 'Engine preparation failed' }
     & $python -B test_ssd.py
     if ($LASTEXITCODE) { throw 'Reader checks failed' }
+    & $python -B test_bounded.py
+    if ($LASTEXITCODE) { throw 'Replica recovery checks failed' }
     & $python -I verify.py
     if ($LASTEXITCODE) { throw 'Published records failed validation' }
     Write-Output 'Engine ready. Follow the storage guide to verify your own model files.'

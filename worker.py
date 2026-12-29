@@ -10,7 +10,7 @@ tag=os.environ['MAGI_STORAGE']
 paired=os.environ['MAGI_GPUS']=='2'
 schedule=os.getenv('MAGI_SCHEDULE','split7')
 assert schedule in ('mapped','split7')
-assert tag in ('single','stripe')
+assert tag in ('single','stripe','bounded')
 pkg="dual"
 if not __debug__ or os.environ.get('MAGI_GUARDED')!='yes':
  raise RuntimeError('Start via run.py with assertions enabled.')
@@ -93,10 +93,10 @@ drive=magi29io.start(weights.drive[0])
 drive_d=lambda:None
 pages_out=magi29io.raw(r'\Memory\Pages Output/sec')
 stripe=None
-if tag=='stripe':
+if tag in ('stripe','bounded'):
  from magi29stripe import Stripe,dest
  drive_d=magi29io.start(dest.drive[0])
- stripe=Stripe(rd,range(4,40))
+ stripe=Stripe(rd,range(4,40),bounded=tag=='bounded')
  stripe.enabled=True
 settings=dict(width=896,height=512,seconds=5.,fps=12.5,steps=16,top_k=8,seed=12292026,cache_mode='Off (Exact)',batch_size=1,sampler_name='euler',scheduler='magi2_shifted',video_shift=7.,audio_shift=3.)
 prompt="A continuous realistic coastal tracking shot. A small sailboat with a vivid red triangular sail crosses from left to right before a weathered white lighthouse on a rocky headland. The camera pans gently with the boat. Late afternoon light catches the waves, the sail billows and a narrow foamy wake trails behind. Natural location sound of soft surf and wind, no speech or music."
@@ -126,6 +126,7 @@ def progress(cur,total,*a,**kw):
    if paired and profile=='v4' and cur==120:Tracked.allow_extra=True
    sample=dict(layer=cur,s=result['layers'][-1],C_read_counter=drive(),D_read_counter=drive_d(),D_exact=stripe.bytes if stripe else 0,cpu_mem=magi29cpu.snap(),**counts)
    sample['pages_out_counter']=pages_out()
+   if stripe and stripe.pool:sample['replica']=stripe.pool.snapshot()
    result['io_steps'].append(sample)
    print('layers',cur,total,sample,flush=True)
    with (dst/'io.jsonl').open('a') as f:f.write(json.dumps(sample)+'\n')
@@ -155,7 +156,11 @@ with torch.inference_mode():
  d1=drive_d()
  d0=result['io_start']['D_read_counter']
  result.update(D_read_bytes=d1-d0 if d0 and d1 else None,D_exact=stripe.bytes if stripe else 0)
- if stripe:assert stripe.bytes>=36*96*(32<<20)
+ if tag=='stripe':assert stripe.bytes>=36*96*(32<<20)
+ if stripe and stripe.pool:
+  result['replica']=stripe.pool.snapshot()
+  result['replica_used_bytes']=result['replica']['used']*(32<<20)
+  print('replica report',result['replica'],flush=True)
  result.update(io_bytes=counts.copy(),C_read_bytes=c1-c0 if c0 and c1 else None)
  readings=[dict(**result['io_start'],s=result['sampling_start'])]+result['io_steps']
  deltas=[]

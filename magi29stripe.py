@@ -79,7 +79,7 @@ def stage():
   for i in range(4,40):build(i)
 class Stripe:
  """Use the original worker pool and pinned destination, replace only mapped whole chunks."""
- def __init__(self,rd,ids):
+ def __init__(self,rd,ids,bounded=False):
   assert rd._ALIGN==4096 and rd._DIRECT_CHUNK==B and rd._DIRECT_THREADS==12
   assert fullhash(Path(rd.__file__)).upper()in ('82427F71A457646324DE7474DAE56E4BE91C6F41754D4D53015EB8DC6EE0B4FF','90662FC4FDD83B5CE3A09EE261589489083F3AFBD08E5CCBD4642182AF1DCD71')
   self.k=rd._load_win_kernel32()
@@ -90,6 +90,10 @@ class Stripe:
   self.bytes=0
   self.maps={}
   self.holds=[]
+  self.pool=None
+  if bounded:
+   from bounded import ReplicaPool
+   self.pool=ReplicaPool(B)
   atexit.register(self.close)
   for i in ids:
    s,d,m=paths(i)
@@ -111,9 +115,14 @@ class Stripe:
       job=jobs[idx]
       a,b,begin,_,ptr,_=job.__defaults__
       assert b-a==B and a+begin==off
-      def worker(file=d,at=mapping[off],target=ptr+a):
-       self.read(file,at,target)
+      def worker(file=d,at=mapping[off],target=ptr+a,primary=job):
+       if self.pool:
+        self.pool.routed(lambda scratch:self.read(file,at,scratch),target,primary)
+       else:
+        self.read(file,at,target)
       jobs[idx]=worker
+     elif self.pool:
+      jobs[idx]=lambda primary=jobs[idx]:self.pool.primary(primary)
    return fin,jobs
   rd._SingleSafetensors._prepare_direct_job=prepare
  def open(self,file):
@@ -130,7 +139,9 @@ class Stripe:
   got=ctypes.c_uint32()
   if not self.k.ReadFile(h,ctypes.c_void_p(target),ctypes.c_uint32(B),ctypes.byref(got),None) or got.value!=B:raise OSError('D read')
   with self.lock:self.bytes+=B
+  return got.value
  def close(self):
+  if self.pool:self.pool.close()
   for h in self.handles:self.k.CloseHandle(ctypes.c_void_p(h))
   self.handles.clear()
 if __name__=='__main__':stage()

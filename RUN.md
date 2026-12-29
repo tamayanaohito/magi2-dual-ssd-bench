@@ -44,6 +44,7 @@ Keep at least 104 GiB available physical memory and commit headroom at launch, a
 & $py -I run.py --gpu 0 --storage stripe --check
 & $py -I run.py --gpu 0 --storage single
 & $py -I run.py --gpu 0 --storage stripe
+& $py -I run.py --gpu 0 --storage bounded
 
 # Two GPUs. Reproduce the earlier storage comparison.
 & $py -I run.py --gpu 0 1 --schedule mapped --storage single
@@ -63,4 +64,10 @@ For the SSD comparison keep `--gpu` and `--schedule` fixed. Repeat in alternatin
 & $py -I verify.py .\runs\YOUR-RUN-ID
 ```
 
-GPU枚数・実行方式を固定し `single` と `stripe` を順に実行します。異常時は作業ディレクトリに `STOP` ファイルを作ります。出力は `runs` に保存されます。動画だけが不一致ならエンコーダー差の可能性もあるため、RGBとPCMも比較してください。
+### Handling a slow secondary drive
+
+`bounded` uses the same replica files as `stripe`. It adds six aligned 32 MiB scratch buffers and an extra memory copy for successful replica reads. When all slots are occupied the original worker reads from A. A short read, an I/O error or a 240 ms timeout sends the affected request back to A. New requests bypass B for at least 45 s and until every late reader finishes. A late read cannot touch the model buffer. No automatic fallback is possible if A itself fails.
+
+This is a software timeout on waiting for an optional read. It cannot cancel a stuck OS call. Shutdown still waits for outstanding workers. `D_exact` includes completed but discarded replica reads up to the sampling snapshot. `replica_used_bytes` is the subset actually delivered. Neither measures all system I/O. For diagnostics see [the stall analysis](STALLS.md).
+
+GPU枚数・実行方式を固定し、原本のみの `single`、並列読み込みの `stripe`、遅延時に原本から読み直す `bounded` を比較します。後者2つは同じ複製ファイルを使います。異常時は作業ディレクトリに `STOP` ファイルを作ります。出力は `runs` に保存されます。動画だけが不一致ならエンコーダー差の可能性もあるため、RGBとPCMも比較してください。

@@ -33,6 +33,16 @@ if __name__=='__main__':
     require(digest(root/'sample.mp4')==ref['mp4'],'sample MP4 mismatch')
     for row in data['runs']:
         require(row['sha256']==ref and len(row['steps'])==16,row['id'])
+    singles=json.loads((root/'single-gpu.json').read_bytes())
+    for name,row in singles.items():
+        require(row['sha256']==ref and len(row['steps'])==16,name)
+        for k in ('swap','torch','io_mib','devices','sampling_threads','attention_impl','expert_combine'):
+            require(row[k]==singles['opt'][k],k)
+        require(0 <= row['sampling_seconds']-sum(row['steps']) < 10,name)
+        require(row['finished']>row['sampling_seconds']>0,name)
+        if 'replica' in row:
+            require(row['replica']['used']*(32<<20)==row['replica_used_bytes']<=row['D_exact'],name)
+        print(name, round(row['finished'],3),'s')
     times=[x['seconds'] for x in data['runs'] if x['variant']=='split7']
     print('Original split7 trials',times,'median',statistics.median(times))
     print('Sample and archived hash records agree. Full tensor files stay local.')

@@ -1,8 +1,12 @@
-# MAGI-2 · Read one model from two SSDs
+# MAGI-2 on two RTX 5090s · read one model from two SSDs
 
 [日本語](README.ja.md) · [Setup and commands](RUN.md) · [Video with sound](sample.mp4) · [Measurements](results.json)
 
-**Can spare NVMe bandwidth shorten a video render?** When the weights outgrow RAM and VRAM, the same tensors can be read from storage on every denoising step. I kept the full model on SSD A and copied alternating 32 MiB blocks of the busiest tensors to SSD B. Both drives fill different parts of the same buffer concurrently. No RAID, repartitioning or changes to the original weights.
+**Two RTX 5090s, one video.** Changing storage alone cut elapsed time from 718.53 to 589.05 s in one pair of trials. [Tuning the two-GPU schedule](DUAL-GPU.md) then brought the median to 456.15 s.
+
+**[One RTX 5090](STALLS.md).** One SSD took 810.64 s. Adding a second SSD increased that to 980.30 s when some reads stalled. Allowing the first SSD to take over after a 240 ms wait brought the time to **674.65 s**. One run per mode, identical MP4. See [the per-step chart](stages.svg) and [commands](RUN.md).
+
+When the weights outgrow RAM and VRAM, the same tensors can be read from storage on every denoising step. I kept the full model on SSD A and copied alternating 32 MiB blocks of the busiest tensors to SSD B. Both drives fill different parts of the same buffer concurrently. No RAID, repartitioning or changes to the original weights.
 
 ![Selected blocks from two NVMe drives fill one ordered buffer](storage.svg)
 
@@ -17,7 +21,7 @@ Same Windows PC, two RTX 5090s at 400 W each, same early GPU schedule (`mapped`)
 
 **129.47 seconds saved (18.0% less elapsed time).** The total read volume was similar. SSD B handled about 41% of it. Windows volume counters include background activity. Read volume is per render, while the extra disk space required is only **108 GiB**. The result is specific to this workload. Sharing a PCIe uplink, slow drives, thermal limits and a compute-bound renderer can erase the gain.
 
-The SSD reader works upstream of the GPU. **One GPU is enough to try it.** The portable example uses only Python. The Windows video benchmark targets RTX 5090 hardware. I have no video speed numbers for other cards. See [the separate GPU experiment](DUAL-GPU.md) for two cards working on one video.
+The SSD reader works upstream of the GPU. The portable example uses only Python. The Windows video benchmark targets RTX 5090 hardware. I have no video speed numbers for other cards. Start with one drive and measure complete renders before adopting this method.
 
 ## Try the idea without the model
 
