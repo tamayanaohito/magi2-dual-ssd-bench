@@ -1,0 +1,14 @@
+/dual/
+/runs/
+/.venv/
+__pycache__/
+*.safetensors
+*.pyt
+*.pth
+*.partial
+*.even32
+*.log
+*.pyc
+*.lock
+STOP
+.env

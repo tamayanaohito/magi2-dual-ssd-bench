@@ -1,0 +1,13 @@
+triton-windows==3.7.1.post27
+comfy-kitchen==0.2.45
+transformers==5.27.1
+diffusers==0.44.0
+einops==0.8.2
+imageio==2.39.0
+imageio-ffmpeg==0.8.2
+soundfile==0.14.0
+pydantic==2.13.4
+safetensors==0.8.0
+Pillow==12.3.0
+huggingface-hub==2.8.0
+numpy==2.5.1

@@ -1,0 +1,102 @@
+--- a/backend/rows.py
++++ b/backend/rows.py
+@@ -1110,7 +1110,7 @@
+                 raise RuntimeError("dual requires exactly two visible GPUs, one video and exact mode")
+             if torch.cuda.current_device()!=0:
+                 raise RuntimeError("primary device must be CUDA0")
+-            self._remote_ids = {33,34,35}
++            self._remote_ids = set(self.moe_aux)
+             print("[PC1] remote expert layers", sorted(self._remote_ids), flush=True)
+         self._layer_moe_vram: dict[int, dict[str, Tensor | None]] = {}
+         self._layer_moe_vram_bytes = 0
+@@ -1200,6 +1200,8 @@
+         if self._non_moe_pool is not None:
+             self._non_moe_pool.shutdown(wait=True)
+             self._non_moe_pool = None
++        if self._copy_stream is not None:
++            self._copy_stream.synchronize()
+         self._slot_pending = [False, False, False]
+         self._pinned_stage.clear()
+         for slot_map in self._direct_stage:
+@@ -1378,7 +1380,7 @@
+                 helper = torch.device("cuda:1")
+                 with torch.cuda.device(helper):
+                     free = torch.cuda.mem_get_info(helper)[0]
+-                    if free < 10 * 1024**3:
++                    if free < self.aux_min_free:
+                         raise RuntimeError("GPU 1 has insufficient headroom")
+                 host = self._read_moe_pack(gu_prefix, dn_prefix)
+                 if host["gu_q"].dtype != torch.int8 or host["gu_cb"] is None or host["dn_cb"] is None:
+@@ -1425,8 +1427,8 @@
+                     b0, b1 = self.reader.tensor_info(k)["data_offsets"]
+                     est_bytes += b1 - b0
+ 
+-        can_vram = want_vram and (self._layer_moe_vram_bytes + est_bytes <= self.vram_cache_bytes)
+-        can_ram = want_ram and (self._layer_moe_ram_bytes + self._layer_non_moe_cache_bytes + est_bytes <= self.ram_cache_bytes)
++        can_vram = want_vram and (self._layer_moe_vram_bytes + est_bytes <= self.vram_cache_bytes) and self.primary_room()
++        can_ram = False  # Admit heads separately instead of allocating a whole host layer.
+         if not can_vram and not can_ram:
+             return None, gu_cb, dn_cb
+ 
+@@ -1830,7 +1832,7 @@
+             want_triton = self.fast_grouped_mm and use_4bit_cuda and gu_cb is not None and dn_cb is not None and _can_use_triton(dev)
+ 
+             is_remote = layer_idx in self._remote_ids
+-            def _batched_experts(x: Tensor, probs: Tensor, ids: Tensor) -> Tensor:
++            def _batched_experts(x: Tensor, probs: Tensor, ids: Tensor, head_offset=0) -> Tensor:
+                 dev = x.device
+                 copy_stream = None if is_remote else self._copy_stream
+                 S, lH, d = x.shape
+@@ -1848,7 +1850,7 @@
+                 # For CPU/NVMe layers, pipeline I/O (slot ping-pong) + H2D copy stream!
+                 tasks: list[tuple[int, int, int]] = []
+                 for h in active_heads:
+-                    base = h * E
++                    base = (h + head_offset) * E
+                     if is_vram_pack and not is_remote:
+                         for lo in range(0, E, epb):
+                             tasks.append((h, base + lo, base + min(lo + epb, E)))
+@@ -1917,13 +1919,13 @@
+                     head_x_rot = rotate_groups(head_x, gu_rot).contiguous() if use_triton_now else None
+                     head_routing[h] = (tokens, weights, head_x, head_x_rot, counts)
+ 
+-                hot_limit = max(2048, self.token_chunk * 8)
++                hot_limit = 8192 if is_remote else self.pc1_rows
+ 
+                 for t_idx, (h, e0, e1) in enumerate(tasks):
+                     if self.interrupt_cb is not None:
+                         self.interrupt_cb()
+-                    local_e0 = e0 - h * E
+-                    local_e1 = e1 - h * E
++                    local_e0 = e0 - (h + head_offset) * E
++                    local_e1 = e1 - (h + head_offset) * E
+                     tokens, weights, head_x, head_x_rot, all_counts = head_routing[h]
+                     tok_offset = sum(all_counts[:local_e0])
+                     sub_counts = all_counts[local_e0:local_e1]
+@@ -2102,10 +2104,22 @@
+                 # routing indices, never the expert weights. No NVLink prerequisite.
+                 def _remote_experts(x, probs, ids):
+                     dest = x.device
+-                    with torch.cuda.device(1):
+-                        args = [v.to("cuda:1", non_blocking=False) for v in (x,probs,ids)]
+-                        result = _batched_experts(*args)
+-                        return result.to(dest, non_blocking=False)
++                    # Bound auxiliary working storage independently of the total head count.
++                    assert x.shape[1]==16 and probs.shape[0]==ids.shape[0]==16 and moe.head_start==0
++                    output = torch.empty_like(x)
++                    span = self.remote_span
++                    for start in range(0,16,span):
++                        end = start+span
++                        # Pack the strided source slice locally before the cross-device copy.
++                        local = x[:,start:end].contiguous()
++                        with torch.cuda.device(1):
++                            args = [v.to("cuda:1", non_blocking=False) for v in (local,probs[start:end],ids[start:end])]
++                            result = _batched_experts(*args, head_offset=start)
++                            back = result.to(dest, non_blocking=False)
++                            del result, args
++                        output[:,start:end].copy_(back)
++                        del local, back
++                    return output
+                 moe._experts = _remote_experts
+             else:
+                 moe._experts = _batched_experts

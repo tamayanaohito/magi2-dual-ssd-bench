@@ -1,0 +1,51 @@
+# MAGI-2 · Read one model from two SSDs
+
+[日本語](README.ja.md) · [Setup and commands](RUN.md) · [Video with sound](sample.mp4) · [Measurements](results.json)
+
+**Can spare NVMe bandwidth shorten a video render?** When the weights outgrow RAM and VRAM, the same tensors can be read from storage on every denoising step. I kept the full model on SSD A and copied alternating 32 MiB blocks of the busiest tensors to SSD B. Both drives fill different parts of the same buffer concurrently. No RAID, repartitioning or changes to the original weights.
+
+![Selected blocks from two NVMe drives fill one ordered buffer](storage.svg)
+
+## The storage experiment
+
+Same Windows PC, two RTX 5090s at 400 W each, same early GPU schedule (`mapped`). Only the source of the reads changed. One completed run per setting.
+
+| Source | Sampling | Through MP4 | Volume reads A / B during sampling |
+|---|---:|---:|---:|
+| A only | 698.0 s | 718.53 s | 2.27 / <0.01 TB |
+| A + B | 565.2 s | **589.05 s** | 1.34 / 0.93 TB |
+
+**129.47 seconds saved (18.0% less elapsed time).** The total read volume was similar. SSD B handled about 41% of it. Windows volume counters include background activity. Read volume is per render, while the extra disk space required is only **108 GiB**. The result is specific to this workload. Sharing a PCIe uplink, slow drives, thermal limits and a compute-bound renderer can erase the gain.
+
+The SSD reader works upstream of the GPU. **One GPU is enough to try it.** The portable example uses only Python. The Windows video benchmark targets RTX 5090 hardware. I have no video speed numbers for other cards. See [the separate GPU experiment](DUAL-GPU.md) for two cards working on one video.
+
+## Try the idea without the model
+
+Python 3.11+ · no CUDA or third-party packages. Run `python -B test_ssd.py` from the checkout. The test compares 3,240 byte ranges, including empty and unaligned requests, against an ordinary file. For an experiment with your own immutable file of at least 64 MiB, choose an unused destination on another physical disk.
+
+```python
+from ssd_pair import Reader, build
+
+source = "C:/data/weights.bin"
+sidecar = "D:/scratch/weights.even"
+build(source, sidecar)  # once, needs about half the source size
+with Reader(source, sidecar) as reader:
+    buf = bytearray(64 << 20)
+    print(reader.readinto(0, buf))  # bytes read from A and B
+    with open(source, "rb") as f:
+        assert buf == f.read(len(buf))
+```
+
+[ssd_pair.py](ssd_pair.py) verifies the inputs on open. Keep the same reader for many reads. This buffered example illustrates the mapping and may hit the OS page cache. The measured MAGI-2 code uses [magi29stripe.py](magi29stripe.py), a separate, version-checked Windows direct I/O adapter. It shares the engine's 12-worker pool, writes into pinned host memory, and redirects only mapped whole chunks. Unmapped regions stay on A. The adapter depends on a specific upstream worker layout. Do not disable the version checks.
+
+## What stayed fixed
+
+Windows, Ryzen 9 9950X, 128 GiB RAM, Kingston KC3000 and HS-SSD-A4000 on separate Gen4 NVMe drives. One red sailboat prompt, seed 12292026, 896×512, 5 s requested (65 frames at 12.5 fps), Euler 16 steps, W4A8, top-k 8, batch 1, no approximate cache. Each timing starts inside a fresh worker before importing PyTorch and ends after MP4 saving. This includes text encoding, denoising, decoding, diagnostic tensor writes and muxing. Setup, model verification and sidecar creation are outside the timer. No cold OS or compiler cache guarantee.
+
+All 14 archived runs have identical SHA-256 records for conditioning, video and audio latents, decoded RGB, PCM and the MP4. This is an exact check for **one input and software stack**. Other prompts, drivers and encoders need independent checks. [verify.py](verify.py) checks the sample and archived records locally. With a run directory it rehashes the actual tensors and encoded file.
+
+## Credits and terms
+
+Built on [SandAI MAGI-2](https://github.com/SandAI-org/MAGI-2) and [alisson-anjos/MAGI-2-ComfyUI](https://github.com/alisson-anjos/MAGI-2-ComfyUI/tree/b4bcd825858a268a3f9359c14ba0524e35359a82). Thanks to [hibalos](https://github.com/hibalos/magi2-single-gpu-bench) and the [community optimization discussion](https://www.reddit.com/r/StableDiffusion/comments/1yvv0qt/magi2_optimizations_already_halved_generation/) for the single-GPU benchmarking context.
+
+Experimental, **non-commercial use only** under the [MAGI Model Community License](LICENSE). See [NOTICE](NOTICE) and the applicable checkpoint terms. Changes made here include Qwen hidden-state selection, W4A8 residency and grouping in `dual.patch` and `rows.patch`, plus separate I/O, attention, scheduling and verification modules. No weights are distributed. This project is independent of the original authors.

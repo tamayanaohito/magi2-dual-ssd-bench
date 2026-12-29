@@ -1,0 +1,181 @@
+--- a/backend/qwen_w4a8.py
++++ b/backend/qwen_w4a8.py
+@@ -354,7 +354,7 @@
+             position_ids=positions,
+             attention_mask=inputs["attention_mask"],
+             use_cache=False,
+-            output_hidden_states=[self.feature_layer],
++            output_hidden_states=True,
+         )
+         feature = result.hidden_states[-3][0, prompt_start:].to(device="cpu", dtype=torch.bfloat16)
+         if not torch.isfinite(feature).all():
+--- a/backend/w4a8_ops.py
++++ b/backend/w4a8_ops.py
+@@ -1103,6 +1103,15 @@
+                     )
+                     self.ram_cache_bytes = safe_cap
+ 
++        self._remote: dict = {}
++        self._remote_ids = set()
++        if os.environ.get("MAGI_PC1_DUAL") == "1":
++            if self.cache_mode != "Off (Exact)" or self.batch_size != 1 or torch.cuda.device_count()!=2:
++                raise RuntimeError("dual requires exactly two visible GPUs, one video and exact mode")
++            if torch.cuda.current_device()!=0:
++                raise RuntimeError("primary device must be CUDA0")
++            self._remote_ids = {33,34,35}
++            print("[PC1] remote expert layers", sorted(self._remote_ids), flush=True)
+         self._layer_moe_vram: dict[int, dict[str, Tensor | None]] = {}
+         self._layer_moe_vram_bytes = 0
+         self._layer_moe_ram: dict[int, dict[str, Tensor | None]] = {}
+@@ -1197,6 +1206,7 @@
+             for abuf in slot_map.values():
+                 abuf.release()
+         self._direct_stage.clear()
++        self._remote.clear()
+         self._layer_moe_vram.clear()
+         self._layer_moe_ram.clear()
+         self._layer_non_moe_cache.clear()
+@@ -1363,6 +1373,24 @@
+         self, layer_idx: int, gu_prefix: str, dn_prefix: str
+     ) -> tuple[dict[str, Tensor | None] | None, Tensor | None, Tensor | None]:
+         """Returns ``(cached_pack_or_None, gu_cb_gpu, dn_cb_gpu)``."""
++        if layer_idx in self._remote_ids:
++            if layer_idx not in self._remote:
++                helper = torch.device("cuda:1")
++                with torch.cuda.device(helper):
++                    free = torch.cuda.mem_get_info(helper)[0]
++                    if free < 10 * 1024**3:
++                        raise RuntimeError("GPU 1 has insufficient headroom")
++                host = self._read_moe_pack(gu_prefix, dn_prefix)
++                if host["gu_q"].dtype != torch.int8 or host["gu_cb"] is None or host["dn_cb"] is None:
++                    raise ValueError("Only dense packed W4A8 MoE is supported")
++                with torch.cuda.device(helper):
++                    self._remote[layer_idx] = {
++                        k: (v.to(helper, dtype=torch.float32 if k.endswith("_cb") else v.dtype)
++                            if v is not None else None) for k,v in host.items()}
++                    print(f"[PC1] GPU1 layer {layer_idx}, allocated={torch.cuda.memory_allocated(helper)/2**30:.3f} GiB",flush=True)
++                del host
++            p = self._remote[layer_idx]
++            return p, p["gu_cb"], p["dn_cb"]
+         if layer_idx in self._layer_moe_vram:
+             p = self._layer_moe_vram[layer_idx]
+             return p, p["gu_cb"], p["dn_cb"]
+@@ -1570,6 +1598,7 @@
+             self._io_pool is None
+             or not self.reader.has_direct_io
+             or next_idx >= len(self.model.block.layers)
++            or next_idx in self._remote_ids
+             or next_idx in self._layer_moe_vram
+             or next_idx in self._layer_moe_ram
+             or self._next_head0_idx == next_idx
+@@ -1800,7 +1829,10 @@
+             )
+             want_triton = self.fast_grouped_mm and use_4bit_cuda and gu_cb is not None and dn_cb is not None and _can_use_triton(dev)
+ 
++            is_remote = layer_idx in self._remote_ids
+             def _batched_experts(x: Tensor, probs: Tensor, ids: Tensor) -> Tensor:
++                dev = x.device
++                copy_stream = None if is_remote else self._copy_stream
+                 S, lH, d = x.shape
+                 E = moe.num_experts
+                 out = torch.zeros(S, lH, d, dtype=torch.float32, device=x.device)
+@@ -1817,7 +1849,7 @@
+                 tasks: list[tuple[int, int, int]] = []
+                 for h in active_heads:
+                     base = h * E
+-                    if is_vram_pack:
++                    if is_vram_pack and not is_remote:
+                         for lo in range(0, E, epb):
+                             tasks.append((h, base + lo, base + min(lo + epb, E)))
+                     else:
+@@ -1870,12 +1902,17 @@
+                 # When Triton grouped MoE is active, rotate x[:, h] ONCE per head BEFORE index_select
+                 # (top_k=8x less Hadamard work than rotating routed rows!)
+                 head_routing: dict[int, tuple[Tensor, Tensor, Tensor, Tensor | None, list[int]]] = {}
++                # Integer histogram: one synchronization per layer instead of 16.
++                all_ids = ids.reshape(lH, -1)
++                hist = torch.zeros((lH, E), device=ids.device, dtype=torch.long)
++                hist.scatter_add_(1, all_ids, torch.ones_like(all_ids))
++                count_rows = hist.tolist()
+                 for h in active_heads:
+                     flat = ids[h].flatten()
+                     order = torch.argsort(flat, stable=True)
+                     tokens = order // moe.top_k
+                     weights = probs[h].flatten()[order]
+-                    counts = torch.bincount(flat, minlength=E).tolist()
++                    counts = count_rows[h]
+                     head_x = x[:, h]
+                     head_x_rot = rotate_groups(head_x, gu_rot).contiguous() if use_triton_now else None
+                     head_routing[h] = (tokens, weights, head_x, head_x_rot, counts)
+@@ -1908,23 +1945,29 @@
+                             # names below are rebound: order that free after the compute work that reads them.
+                             copy_stream.wait_stream(torch.cuda.current_stream(dev))
+                         gu_q, gu_sr, gu_sc, dn_q, dn_sr, dn_sc, gu_sgn, dn_sgn = cur_gpu
+-                        if t_idx + 1 < len(tasks):
+-                            next_slot = (t_idx + 1) % 2
+-                            if pending_fut is not None:
+-                                next_cpu = pending_fut.result()
+-                                cur_gpu = self._to_gpu_async(next_cpu, slot=next_slot)
+-                                if t_idx + 2 < len(tasks):
+-                                    pending_fut = io_pool.submit(_fetch_task_cpu, t_idx + 2, t_idx % 2)
++                        def advance(t_idx):
++                            nonlocal pending_fut, cur_gpu
++                            if t_idx + 1 < len(tasks):
++                                next_slot = (t_idx + 1) % 2
++                                if pending_fut is not None:
++                                    next_cpu = pending_fut.result()
++                                    cur_gpu = self._to_gpu_async(next_cpu, slot=next_slot)
++                                    if t_idx + 2 < len(tasks):
++                                        pending_fut = io_pool.submit(_fetch_task_cpu, t_idx + 2, t_idx % 2)
++                                    else:
++                                        pending_fut = None
++                                        self._prefetch_next_non_moe(layer_idx + 1)
+                                 else:
+-                                    pending_fut = None
+-                                    self._prefetch_next_non_moe(layer_idx + 1)
++                                    cur_gpu = self._to_gpu_async(_fetch_task_cpu(t_idx + 1, 0), slot=0)
+                             else:
+-                                cur_gpu = self._to_gpu_async(_fetch_task_cpu(t_idx + 1, 0), slot=0)
+-                        else:
+-                            cur_gpu = None
+-                            self._prefetch_next_non_moe(layer_idx + 1)
+-                            if pack is None:
+-                                self._prefetch_next_head0(layer_idx + 1, E)
++                                cur_gpu = None
++                                self._prefetch_next_non_moe(layer_idx + 1)
++                                if pack is None:
++                                    self._prefetch_next_head0(layer_idx + 1, E)
++
++                        deferred = pending_fut is not None and not pending_fut.done() and sub_tokens_n > 0
++                        if not deferred:
++                            advance(t_idx)
+ 
+                     if sub_tokens_n == 0:
+                         continue
+@@ -2047,12 +2090,25 @@
+ 
+                     out[:, h].index_add_(0, sub_toks, sub_outputs.float() * sub_wts[:, None])
+                     del sub_outputs
++                    if not is_vram_pack and deferred:
++                        advance(t_idx)
+ 
+                 if copy_stream is not None:
+                     copy_stream.wait_stream(torch.cuda.current_stream(dev))  # same for the last head
+                 return out.to(x.dtype)
+ 
+-            moe._experts = _batched_experts
++            if is_remote:
++                # Keep routing and all shared layers on GPU0. Transfer activations and
++                # routing indices, never the expert weights. No NVLink prerequisite.
++                def _remote_experts(x, probs, ids):
++                    dest = x.device
++                    with torch.cuda.device(1):
++                        args = [v.to("cuda:1", non_blocking=False) for v in (x,probs,ids)]
++                        result = _batched_experts(*args)
++                        return result.to(dest, non_blocking=False)
++                moe._experts = _remote_experts
++            else:
++                moe._experts = _batched_experts
+ 
+             # Also chunk MoE shared & modality-specific FFNs to cap peak VRAM on 16-32 GB GPUs
+             mlp_mod = layer.mlp

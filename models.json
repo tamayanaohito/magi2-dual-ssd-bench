@@ -1,0 +1,410 @@
+[
+ {
+  "path": "magi2-info/LICENSE",
+  "size": 25277,
+  "digest": "26c76452498e6319c4fff97dcd8406903020e43b",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/LICENSE"
+ },
+ {
+  "path": "magi2-info/NOTICE",
+  "size": 10186,
+  "digest": "081860b826f86fb226bba3a152ee453ca5e8e74c",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/NOTICE"
+ },
+ {
+  "path": "magi2-info/QUANTIZATION_AND_GUIDE.md",
+  "size": 14920,
+  "digest": "150d67613399fc439eebb37e19ebf3a05f46689c",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/QUANTIZATION_AND_GUIDE.md"
+ },
+ {
+  "path": "magi2-info/README.md",
+  "size": 20217,
+  "digest": "7df1a21edd85935554e4ec28e517c6f09238a47a",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/README.md"
+ },
+ {
+  "path": "diffusion_models/audio_latent_stats.safetensors",
+  "size": 672,
+  "digest": "5a8b278f115f7dc8e4ef2a3a6b3e49037e380383d6c8f2d9e715eaa44098ff2d",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/audio_latent_stats.safetensors"
+ },
+ {
+  "path": "magi2-info/magi2.json",
+  "size": 1569,
+  "digest": "244a84fb2caeb38a8b90ab95b169aa49e53dc739",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/magi2.json"
+ },
+ {
+  "path": "text_encoders/qwen3.5_27b_w4a8_int.safetensors",
+  "size": 18253926187,
+  "digest": "418b9f9d3cf36605cb4c2b25449d2e8dc68c3f8ea404d7acbf0622a75dd9c9cb",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/qwen3.5_27b_w4a8_int.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00001-of-00041.safetensors",
+  "size": 525632576,
+  "digest": "effad53b639ac4ed35b86c88e138dde758de95e74424efbfa686889040404a92",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00001-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00002-of-00041.safetensors",
+  "size": 720404000,
+  "digest": "b4e0e6b01993dd3579d2fe1c04503fa33bfa1216b9aadf16670de5b31f1f3158",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00002-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00003-of-00041.safetensors",
+  "size": 720404000,
+  "digest": "6bed93cafb7a4ea18e7432153300bfaca97e09881afcd64296fd2146d5748288",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00003-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00004-of-00041.safetensors",
+  "size": 7543605466,
+  "digest": "dcd845b949c9d287a2fe6e53834b9d9a77ce9113a8e7b1f469f00ed75fabf297",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00004-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00005-of-00041.safetensors",
+  "size": 7543605466,
+  "digest": "87027dfceccaa56f707693082fef73fac796e6526695eb440773cec924192145",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00005-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00006-of-00041.safetensors",
+  "size": 7543605466,
+  "digest": "3b7d1d94f1584be6cd8e52f555cbdc2aba56f15337ffb25408df4f185ec1f586",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00006-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00007-of-00041.safetensors",
+  "size": 7543605466,
+  "digest": "38200708e41caf5e31694768058e9a46aa3155876131b8803d390dd5dae19d26",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00007-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00008-of-00041.safetensors",
+  "size": 7543605466,
+  "digest": "a190b3337851d13cc4ebdcbd485a91caf86e405d496f3102e4924babc8f3ad06",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00008-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00009-of-00041.safetensors",
+  "size": 7543605466,
+  "digest": "f25d6c7b0401cf1addc80ae827a79043f3120507c28e1fd20bf7d09cb0fc47e1",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00009-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00010-of-00041.safetensors",
+  "size": 7543605466,
+  "digest": "3f90e28bcce51f0f7323becc9a07cc1ec8d7fc7e7d68d9b2abc1cbe3c9be0d03",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00010-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00011-of-00041.safetensors",
+  "size": 7543605466,
+  "digest": "58679e3f35222fc6706c6f823d6adb67dacbdb37d9cb2abd3379b0bdebe55e0c",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00011-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00012-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "13c13d8cfead1c24f579df80d6fbe9383c8637ef8364aa04ea9135d1745acd86",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00012-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00013-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "c634265af1e63560e8eb7ba8fa2bdb9b9c1845ca97507c2c4f9a53d836916292",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00013-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00014-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "36e0f62c14246e85e43c19dae02843aa5598dce701a00e2ba233fb146638ebbd",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00014-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00015-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "97063f69b97dfaf3bad0f743f180fa57473f10a4858e342c1d16ef904a44210c",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00015-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00016-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "0bf2ace53bd55889af0907bda36c15e4819ab88584fc6ce9bb188b6e76a396bb",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00016-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00017-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "6d0e5f2448d257edd6061f50be190ee82ce2ec66cbc6ab4c3cef18e22bb601fb",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00017-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00018-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "74b11eaccbfeed04386a94b5d50e8bb0b6f70f4a5ee600b0264e258dd2301e73",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00018-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00019-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "09691a4dfd05c3c0af3306e0bd89b11f9bc1f6b548be08d7fea852450e4ca874",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00019-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00020-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "b9107c93b1b2df9904dfd3606dfe96f4e0ba6f94be312344892ec4a68178420c",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00020-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00021-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "a7e1df7203f4d301451f9624fb88143e4ab81601f3d05feded057d3d4c7e1400",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00021-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00022-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "307b2f5f2a4a4c484053c255abd8752d5f187a7f5a798cbfce0be9a7bcbe4973",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00022-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00023-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "4d31c5b1a576b5553f0f778b64caac3c9b3c6defd406ea376a5ba9e514c1030b",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00023-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00024-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "bec56421ec61087d60fe597246358d798b563f73c828ab1d55a8c503c1ae083a",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00024-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00025-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "55eba8cf147bcd8c740f6a5b16eab4e0be03ab7bc5be7391b47a199cd0a9a00d",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00025-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00026-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "89040f5a4848bc63c8e8587721b2f62e9566ff5cf6381c1a7ee7867170e40f02",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00026-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00027-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "2f5b4bae7413b172bfe91618c660f96344ef05cd3f4480fa22e0d6ad891d9644",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00027-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00028-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "28f720f1836158f2ad3cecd62bcc493d6dbc67aa61bc03b9f0cf2e5695d6bcf8",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00028-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00029-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "0f7ea995f3e6910acd8018b3cb039e7d048adc63f8e89a6a67539011b727259a",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00029-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00030-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "3039041dbb083b2709aa61dbdccf4365ea3b36d6e149a07cac1e332dc12eec36",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00030-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00031-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "068ca9cbe40885f1d143aeb29dc2c11ac0db17739c0afc54ea3f9d78def1542a",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00031-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00032-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "8f2ec1c2bb61308dfc2942bb3291c66e13be349a9b227f56deb5c5300bd76f59",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00032-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00033-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "63ebefc82ae73d7d1bb9883185d538afd048710f6254209eb210f13ac027c03e",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00033-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00034-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "f1583f1b496f91197532cdfcc94d66fc566b493fab18d08fc33eed6a2e2608ec",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00034-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00035-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "c827e049054c094484304b421096428d9d4fa0359c1f527945b07e0296a95bc7",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00035-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00036-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "444e010458b70fd3ed9a6fadb686c6c3508ccb2fb8e91022590618200604f0f5",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00036-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00037-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "2bf91b00c1527fa738c08047e30b8175627423bfc79e9a778858a12b9279cf54",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00037-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00038-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "660425f9053e9e463051ee6342ff1600c105378d0df1cec8dfbb905a5735706e",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00038-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00039-of-00041.safetensors",
+  "size": 7543605530,
+  "digest": "82212862bfa8ae3051e2266e41457509766a6a493e3c271d6f6d627196de5db0",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00039-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00040-of-00041.safetensors",
+  "size": 720404032,
+  "digest": "06db42a3b56caa1f364102b3a009354fb48d474296b62095ad7a38986ea2f146",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00040-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model-00041-of-00041.safetensors",
+  "size": 720404032,
+  "digest": "60ef19c260ce51eb915ae3e96fa0d372a55789f6ac0b335c1577b4eb713379af",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model-00041-of-00041.safetensors"
+ },
+ {
+  "path": "diffusion_models/w4a8_sharded/model.safetensors.index.json",
+  "size": 213301,
+  "digest": "97f8987c9ca81cbec5a1feaf62f3fc41c9677097",
+  "url": "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/a2788c510c981dbff505a57dc9ad48dd360f518c/w4a8_sharded/model.safetensors.index.json"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/chat_template.jinja",
+  "size": 7756,
+  "digest": "a585dec894e63da457d9440ec6aa7caa16d20860",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/chat_template.jinja"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/config.json",
+  "size": 4134,
+  "digest": "bde2be7f34a16fcdf78b9050319cdb330a15fecd",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/config.json"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/generation_config.json",
+  "size": 244,
+  "digest": "85b45ab4f3a24f95a061c5260559471a259187cc",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/generation_config.json"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/merges.txt",
+  "size": 3353259,
+  "digest": "a494e019ca1502219fd0128658b979e5f05ae8e8",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/merges.txt"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/preprocessor_config.json",
+  "size": 390,
+  "digest": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/preprocessor_config.json"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/tokenizer.json",
+  "size": 12807982,
+  "digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/tokenizer.json"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/tokenizer_config.json",
+  "size": 16710,
+  "digest": "eda48d3e75a8e59a8479ee4ec8b37f76e711d9c1",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/tokenizer_config.json"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/video_preprocessor_config.json",
+  "size": 385,
+  "digest": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/video_preprocessor_config.json"
+ },
+ {
+  "path": "text_encoders/Qwen3.5-27B/vocab.json",
+  "size": 6722759,
+  "digest": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176",
+  "url": "https://huggingface.co/Qwen/Qwen3.5-27B/resolve/81a287ca484a5e71148f5beb7f367bb5286d70f9/vocab.json"
+ },
+ {
+  "path": "vae/turbo_vae/LICENSE",
+  "size": 25277,
+  "digest": "26c76452498e6319c4fff97dcd8406903020e43b",
+  "url": "https://huggingface.co/sand-ai/MAGI-2-TurboVAED/resolve/e71461270f40d2d3f0105961213ba959e06d668b/LICENSE"
+ },
+ {
+  "path": "vae/turbo_vae/NOTICE",
+  "size": 10186,
+  "digest": "081860b826f86fb226bba3a152ee453ca5e8e74c",
+  "url": "https://huggingface.co/sand-ai/MAGI-2-TurboVAED/resolve/e71461270f40d2d3f0105961213ba959e06d668b/NOTICE"
+ },
+ {
+  "path": "vae/turbo_vae/README.md",
+  "size": 2256,
+  "digest": "9ea199c3f3d179c2e99b91bf9a32335bc3bbfa80",
+  "url": "https://huggingface.co/sand-ai/MAGI-2-TurboVAED/resolve/e71461270f40d2d3f0105961213ba959e06d668b/README.md"
+ },
+ {
+  "path": "vae/turbo_vae/config.json",
+  "size": 700,
+  "digest": "dbf87cd6297bc7aa911fc4e00b7b0f38bf3e8157",
+  "url": "https://huggingface.co/sand-ai/MAGI-2-TurboVAED/resolve/e71461270f40d2d3f0105961213ba959e06d668b/config.json"
+ },
+ {
+  "path": "vae/turbo_vae/model.safetensors",
+  "size": 428501176,
+  "digest": "7cb0c2478cbfa51d34634a290cbb17b4f8225708370d0f21d3f468d20c542b94",
+  "url": "https://huggingface.co/sand-ai/MAGI-2-TurboVAED/resolve/e71461270f40d2d3f0105961213ba959e06d668b/model.safetensors"
+ },
+ {
+  "path": "vae/ear_vae/config.json",
+  "size": 890,
+  "digest": "dbaece898e9243beb44dcb5ac72ab8b4aacdec7f",
+  "url": "https://huggingface.co/earlab/EAR_VAE/resolve/5950873f1bca6d105fb873af8b68f43b05380093/config.json"
+ },
+ {
+  "path": "vae/ear_vae/config/ear_vae_v2.json",
+  "size": 666,
+  "digest": "d5977c80f7e8b1a12232cb39f484e6b21c9b4803",
+  "url": "https://huggingface.co/earlab/EAR_VAE/resolve/5950873f1bca6d105fb873af8b68f43b05380093/config/ear_vae_v2.json"
+ },
+ {
+  "path": "vae/ear_vae/config/model_config.json",
+  "size": 665,
+  "digest": "c6017a07a86cee4afbe18e262bafb11f7add5adb",
+  "url": "https://huggingface.co/earlab/EAR_VAE/resolve/5950873f1bca6d105fb873af8b68f43b05380093/config/model_config.json"
+ },
+ {
+  "path": "vae/ear_vae/pretrained_weight/ear_vae_44k.pyt",
+  "size": 591453838,
+  "digest": "0362dc7e96566869747dbe079b0a6d71c090b0a3a5d5077779e7be17c096d9d5",
+  "url": "https://huggingface.co/earlab/EAR_VAE/resolve/5950873f1bca6d105fb873af8b68f43b05380093/pretrained_weight/ear_vae_44k.pyt"
+ },
+ {
+  "path": "vae/Wan2.2_VAE.pth",
+  "size": 2818839170,
+  "digest": "20eb789667fa5e60e7516bf509512f6cb61f01b0aa0695eadaea930c13892b36",
+  "url": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/resolve/921dbaf3f1674a56f47e83fb80a34bac8a8f203e/Wan2.2_VAE.pth"
+ }
+]
