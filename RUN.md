@@ -50,8 +50,9 @@ Keep at least 104 GiB available physical memory and commit headroom at launch, a
 & $py -I run.py --gpu 0 1 --schedule mapped --storage single
 & $py -I run.py --gpu 0 1 --schedule mapped --storage stripe
 
-# Separate GPU scheduling experiment, both SSDs.
+# Two GPUs, same split7 schedule. Compare parallel reads with and without fallback.
 & $py -I run.py --gpu 0 1 --schedule split7 --storage stripe
+& $py -I run.py --gpu 0 1 --schedule split7 --storage bounded
 ```
 
 For the SSD comparison keep `--gpu` and `--schedule` fixed. Repeat in alternating order. Do not omit long steps. To stop, create a file named `STOP` in the checkout. The launcher monitors available memory and GPU temperature and terminates its own worker on guard failure. It cannot check your production job queue. The original machine used an additional site-specific queue monitor. Wait until the process exits before removing the stop file. To return to single-drive operation use `--storage single`. Nothing has to be reconstructed.

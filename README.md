@@ -1,6 +1,20 @@
 # MAGI-2 on two RTX 5090s · read one model from two SSDs
 
-[日本語](README.ja.md) · [Setup and commands](RUN.md) · [Video with sound](sample.mp4) · [Measurements](results.json)
+[日本語](README.ja.md) · [Combined results](COMBINED.md) · [Setup and commands](RUN.md) · [Original measurements](results.json)
+
+**One clip in 468.14 s** using two 32 GB RTX 5090s capped at 400 W each, two NVMe drives and a 128 GiB host. The two cards process the same frames together. If the secondary SSD exceeds a 240 ms wait, the primary can supply the same blocks. All configurations below produced the same MP4 for this scene.
+
+| GPUs | SSD reads | Through MP4 | Completed runs |
+|---|---|---:|---:|
+| 1 | Primary only | 810.64 s | 1 |
+| 2 | Parallel, split7 | 456.15 s | 3, median |
+| 2 | Parallel with fallback, split7 | 468.14 s | 3, median |
+
+The 42.2% time reduction compares the first and last **complete configurations**. Scheduling and cache sizes also changed. The fallback threshold was crossed 12 times in the three two-GPU trials. See [all six timings and the limits of the comparison](COMBINED.md).
+
+![GPU and SSD parallelism on the same clip, single setup versus combined setup](combined.png)
+
+## Separating the effects
 
 **Two RTX 5090s, one video.** Changing storage alone cut elapsed time from 718.53 to 589.05 s in one pair of trials. [Tuning the two-GPU schedule](DUAL-GPU.md) then brought the median to 456.15 s.
 

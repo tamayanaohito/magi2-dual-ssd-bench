@@ -30,7 +30,7 @@ The [KC3000](https://www.kingston.com/en/ssd/kc3000-nvme-m2-solid-state-drive) o
 
 Use [the one-GPU commands](RUN.md) with identical settings in fresh processes. This Windows PC had a Ryzen 9 9950X, 128 GiB RAM and two 32 GB RTX 5090s capped at 400 W **each**. Only one GPU ran this experiment. The benchmark used the same 896×512 sailboat scene, 65 frames, seed 12292026, Euler 16 steps, W4A8, top-k 8, exact mode, 80 GiB RAM and 14 GiB VRAM cache settings. Timings include model startup inside the worker, diagnostics and MP4 output. Preflight and creating the replica are excluded. All three outputs matched the [reference](sample.mp4) by SHA-256 for conditioning, video and audio latents, RGB, PCM and MP4. One prompt and seed cannot establish equivalence across inputs.
 
-The earlier two-GPU measurements use separate schedules. An additional two-GPU replay was interrupted and is excluded from completed timings. There is no two-GPU measurement of `bounded` here.
+See the [separate two-GPU comparison](COMBINED.md) for three completed runs per mode on the split7 schedule.
 
 ## 日本語
 

@@ -45,6 +45,24 @@ if __name__=='__main__':
         print(name, round(row['finished'],3),'s')
     times=[x['seconds'] for x in data['runs'] if x['variant']=='split7']
     print('Original split7 trials',times,'median',statistics.median(times))
+    dual=json.loads((root/'split7-storage.json').read_bytes())
+    require(dual['workload']==data['settings'] and dual['shared']['attention_heads']==[32,32],'dual workload')
+    require(len(dual['runs'])==len({r['id'] for r in dual['runs']})==6,'expected six distinct dual trials')
+    for mode in ('stripe','bounded'):
+        rows=[r for r in dual['runs'] if r['mode']==mode]
+        require(len(rows)==3,mode)
+        for r in rows:
+            name=r['id']
+            require(r['hashes']==ref and len(r['steps'])==16 and min(r['steps'])>0,name)
+            require(0<=r['sampling_seconds']-sum(r['steps'])<10 and r['finished']>r['sampling_seconds'],name)
+            if mode=='stripe':
+                require(any(x['id']==name and x['variant']=='split7' and x['steps']==r['steps'] and
+                            x['seconds']==r['finished'] for x in data['runs']),name)
+            else:
+                require(r['replica']['used']*(32<<20)==r['replica_used_bytes']<=r['D_exact'],name)
+                require(len(r['late_per_step'])==16 and sum(r['late_per_step'])==r['replica']['late'],name)
+        median=statistics.median(r['finished'] for r in rows)
+        print(mode, 'median', round(median,3), 'vs one GPU and one SSD', round(100*(1-median/singles['opt']['finished']),1),'% less time')
     print('Sample and archived hash records agree. Full tensor files stay local.')
     for arg in sys.argv[1:]:verify(Path(arg))
     if diffs:raise SystemExit('Different from published machine: '+','.join(diffs))

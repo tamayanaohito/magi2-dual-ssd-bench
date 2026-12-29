@@ -1,10 +1,10 @@
 # Splitting a single MAGI-2 video across two RTX 5090s
 
-[Storage experiment](README.md) · [Run commands](RUN.md) · [Output](sample.mp4) · [All trials](results.json)
+[Combined results](COMBINED.md) · [Storage experiment](README.md) · [Run commands](RUN.md) · [Output](sample.mp4) · [Original trials](results.json)
 
 **What changed after the second SSD was already in use?** Both profiles below used two RTX 5090s (32 GB, 400 W each), the same two Gen4 SSDs, 128 GiB RAM and the same video settings. Each run generated one clip.
 
-Windows on a Ryzen 9 9950X and ASRock X870 Taichi Creator. The 400 W figure is the **power limit per card**. C was a CPU-connected Kingston KC3000 2 TB with DRAM. D was a chipset-connected HIKSEMI A4000 4 TB without DRAM. Both linked at PCIe 4.0 ×4. These runs used ordinary parallel reads. The [240 ms fallback](STALLS.md) was tested separately on one GPU.
+Windows on a Ryzen 9 9950X and ASRock X870 Taichi Creator. The 400 W figure is the **power limit per card**. C was a CPU-connected Kingston KC3000 2 TB with DRAM. D was a chipset-connected HIKSEMI A4000 4 TB without DRAM. Both linked at PCIe 4.0 ×4. These runs used ordinary parallel reads. Separate fallback tests cover [one GPU](STALLS.md) and [two GPUs](COMBINED.md).
 
 The workload was MAGI-2 W4A8 with top-k 8, Euler 16 steps, 896×512, 65 frames at 12.5 fps, seed 12292026, and no approximate cache. Each timing includes fresh worker startup through MP4 saving, including diagnostic writes. It excludes replica preparation. The OS and compiler caches were not cleared.
 
