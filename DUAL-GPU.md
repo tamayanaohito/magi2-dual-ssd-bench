@@ -4,6 +4,10 @@
 
 **What changed after the second SSD was already in use?** Both profiles below used two RTX 5090s (32 GB, 400 W each), the same two Gen4 SSDs, 128 GiB RAM and the same video settings. Each run generated one clip.
 
+Windows on a Ryzen 9 9950X and ASRock X870 Taichi Creator. The 400 W figure is the **power limit per card**. C was a CPU-connected Kingston KC3000 2 TB with DRAM. D was a chipset-connected HIKSEMI A4000 4 TB without DRAM. Both linked at PCIe 4.0 ×4. These runs used ordinary parallel reads. The [240 ms fallback](STALLS.md) was tested separately on one GPU.
+
+The workload was MAGI-2 W4A8 with top-k 8, Euler 16 steps, 896×512, 65 frames at 12.5 fps, seed 12292026, and no approximate cache. Each timing includes fresh worker startup through MP4 saving, including diagnostic writes. It excludes replica preparation. The OS and compiler caches were not cleared.
+
 | Schedule | Through MP4 | Sampling only |
 |---|---:|---:|
 | Early mapped profile, two SSDs | 589.05 s | 565.19 s |
