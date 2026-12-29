@@ -1,6 +1,8 @@
 # When one SSD stalls during a MAGI-2 render
 
-[日本語](#日本語) · [Reproduction](RUN.md) · [Per-step measurements](single-gpu.json) · [Two-GPU experiments](DUAL-GPU.md)
+**English** · [日本語](STALLS.ja.md)　|　[Overview](README.md) · [Combined results](COMBINED.md) · [GPU scheduling](DUAL-GPU.md) · SSD fallback · [Setup](RUN.md)
+
+[Per-step measurements](single-gpu.json)
 
 On one RTX 5090, parallel reads improved the typical denoising step. Three very slow steps more than erased that gain. With a timeout and a complete copy of the weights on A, the renderer could keep working while B was unresponsive.
 
@@ -34,6 +36,4 @@ See the [separate two-GPU comparison](COMBINED.md) for three completed runs per 
 
 ## 日本語
 
-RTX 5090を1枚使い、同じ動画を各条件1回生成しました。原本のみで810.64秒、単純な並列読み込みで980.30秒、遅延時に原本へ切り替える方式で674.65秒でした。出力は映像・音声・MP4を含む6項目で一致しました。
-
-Dの読み込みを240ミリ秒待っても終わらない場合、その部分をCから読み直します。45秒以上待ち、遅れていた処理が終了したら並列に戻します。今回はDの応答遅延を実測しました。SSDの機種と接続先が両方異なるため、チップセット経由とDRAMの有無の影響は切り分けられていません。
+[このページの日本語版を読む](STALLS.ja.md)

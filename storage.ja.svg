@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480" role="img" aria-labelledby="title desc">
+<title id="title">2台のSSDからメモリへ</title>
+<desc id="desc">原本をSSD Aに置き、32 MiBずつ交互に複製したデータをSSD Bから読み込みます。</desc>
+<rect width="1080" height="480" rx="20" fill="#101d2e"/>
+<g font-family="Noto Sans JP, Yu Gothic, Meiryo, sans-serif" fill="#f1f6fb">
+<text x="42" y="55" font-size="31" font-weight="bold">2台のSSDから同じメモリに読み込む</text>
+<text x="42" y="91" fill="#b3c8dc" font-size="20">1ブロックは32 MiBです。SSD Aにはモデル全体を残します。</text>
+<g fill="#1d3046">
+<rect x="42" y="126" width="476" height="103" rx="11"/><rect x="42" y="253" width="476" height="103" rx="11"/>
+<rect x="631" y="126" width="407" height="230" rx="11"/></g>
+<g font-weight="bold" font-size="21"><text x="62" y="167" fill="#8bcaff">SSD A</text><text x="62" y="293" fill="#53e4c6">SSD B</text><text x="655" y="168">メインメモリ</text></g>
+<g font-size="17" fill="#c0d3e4"><text x="62" y="196">原本</text><text x="62" y="322">複製</text><text x="655" y="300">元の順番に並べる</text><text x="655" y="327">1枚以上のGPUで処理</text></g>
+<g fill="none" stroke-width="4"><path d="M518 177 H560 L598 217 H623 m-10 -10 10 10 -10 10" stroke="#8bcaff"/><path d="M518 304 H560 L598 265 H623 m-10 -10 10 10 -10 10" stroke="#53e4c6"/></g>
+<g font-size="21" font-weight="bold" text-anchor="middle"><rect x="166" y="149" rx="6" width="49" height="56" fill="#354e65"/><text x="191" y="184" fill="#b8c9d7">0</text><rect x="654" y="206" rx="6" width="49" height="56" fill="#53e4c6"/><text x="679" y="241" fill="#101d2e">0</text><rect x="166" y="276" rx="6" width="49" height="56" fill="#53e4c6"/><text x="191" y="311" fill="#101d2e">0</text><rect x="222" y="149" rx="6" width="49" height="56" fill="#8bcaff"/><text x="247" y="184" fill="#101d2e">1</text><rect x="715" y="206" rx="6" width="49" height="56" fill="#8bcaff"/><text x="740" y="241" fill="#101d2e">1</text><rect x="278" y="149" rx="6" width="49" height="56" fill="#354e65"/><text x="303" y="184" fill="#b8c9d7">2</text><rect x="776" y="206" rx="6" width="49" height="56" fill="#53e4c6"/><text x="801" y="241" fill="#101d2e">2</text><rect x="222" y="276" rx="6" width="49" height="56" fill="#53e4c6"/><text x="247" y="311" fill="#101d2e">2</text><rect x="334" y="149" rx="6" width="49" height="56" fill="#8bcaff"/><text x="359" y="184" fill="#101d2e">3</text><rect x="837" y="206" rx="6" width="49" height="56" fill="#8bcaff"/><text x="862" y="241" fill="#101d2e">3</text><rect x="390" y="149" rx="6" width="49" height="56" fill="#354e65"/><text x="415" y="184" fill="#b8c9d7">4</text><rect x="898" y="206" rx="6" width="49" height="56" fill="#53e4c6"/><text x="923" y="241" fill="#101d2e">4</text><rect x="278" y="276" rx="6" width="49" height="56" fill="#53e4c6"/><text x="303" y="311" fill="#101d2e">4</text><rect x="446" y="149" rx="6" width="49" height="56" fill="#8bcaff"/><text x="471" y="184" fill="#101d2e">5</text><rect x="959" y="206" rx="6" width="49" height="56" fill="#8bcaff"/><text x="984" y="241" fill="#101d2e">5</text></g>
+<text x="352" y="311" font-size="16" fill="#53e4c6">追加容量 108 GiB</text>
+<path d="M42 388 H1038" stroke="#3a4f63"/>
+<text x="42" y="431" font-size="21" font-weight="bold" fill="#53e4c6">RAID不要</text>
+<text x="260" y="431" font-size="20" fill="#c0d3e4">複製した部分だけをSSD Bから、それ以外をSSD Aから読み込みます。</text>
+</g></svg>

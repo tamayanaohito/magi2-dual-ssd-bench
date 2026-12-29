@@ -1,8 +1,12 @@
 # One MAGI-2 clip with two GPUs and two SSDs
 
-[日本語](#日本語) · [Setup](RUN.md) · [Six records](split7-storage.json)
+**English** · [日本語](COMBINED.ja.md)　|　[Overview](README.md) · Combined results · [GPU scheduling](DUAL-GPU.md) · [SSD fallback](STALLS.md) · [Setup](RUN.md)
+
+[All six trials](split7-storage.json)
 
 **468.14 seconds through MP4** with two RTX 5090s and parallel NVMe reads with fallback, median of three full renders. The earlier one-GPU, one-SSD reference took 810.64 seconds in one trial. That is 42.2% less elapsed time across the complete configurations, including GPU count, storage, scheduling and cache sizes. It cannot be credited to any one change.
+
+![Combined GPU and SSD timing comparison](combined.en.png)
 
 ## How the components work together
 
@@ -37,8 +41,4 @@ All six runs were decoded with FFmpeg and rehashed from disk. Conditioning, vide
 
 ## 日本語
 
-![GPUとSSDの並列処理を組み合わせた測定結果](combined.png)
-
-5秒指定の同じ動画を、GPU・SSD各1台では13分31秒（1回）、各2台の遅延対策ありでは7分48秒（3回の中央値）で生成しました。構成全体で42.2％短縮しました。GPUの処理分担やキャッシュ量も変わるため、SSDだけの効果はこの差から算出できません。
-
-2枚構成で読み込み方法を比較すると、通常の並列読み込みは中央値456.15秒、遅延対策ありは468.14秒です。補助SSDの遅延は3本目の最初のステップで発生し、計12件を原本から読み直しました。最長3.17秒の遅延を観測し、次のステップでは並列読み込みに復帰しました。同一の遅延を再現した比較ではないため、対策単独で何秒節約できたかは分かりません。各回の初手・生成時間・実際のキャッシュ量は上表に記載しています。
+[このページの日本語版を読む](COMBINED.ja.md)

@@ -1,8 +1,8 @@
-# Reproducing the storage test / SSD比較手順
+# Reproduce the MAGI-2 benchmarks
 
-The portable example in [README](README.md) runs independently. The commands below are for the **Windows video benchmark**. Use a short local path, a dedicated machine and a normal user account. You need Git, Python 3.13 x64 with the Windows launcher, FFmpeg, nvidia-smi on PATH and a CUDA 13-compatible NVIDIA driver. No running ComfyUI instance is required.
+**English** · [日本語](RUN.ja.md)　|　[Overview](README.md) · [Combined results](COMBINED.md) · [GPU scheduling](DUAL-GPU.md) · [SSD fallback](STALLS.md) · Setup
 
-Windows専用の独立したベンチマークです。GPU番号と物理ディスク番号は必ず手元で確認してください。セットアップで重みは取得しません。既存のComfyUIやGPU設定は変更しません。
+The portable example in [README](README.md) runs independently. The commands below are for the **Windows video benchmark**. Use a short local path, a dedicated machine and a normal user account. You need Git, Python 3.13 x64 with the Windows launcher, FFmpeg, nvidia-smi on PATH and a CUDA 13-compatible NVIDIA driver. No running ComfyUI instance is required. Setup does not download model weights or change your existing ComfyUI or GPU settings.
 
 ## 1 · Isolate the test
 
@@ -32,8 +32,6 @@ Use the parent of the `diffusion_models`, `text_encoders` and `vae` directories.
 ```
 
 Use a new directory with at least 120 GiB free on a separate NVMe. Different letters alone do not guarantee separate drives. The builder verifies source shards, writes alternate 32 MiB chunks of the gate/up and down tensors, and verifies the replicas. 36 shards × 96 blocks × 32 MiB = 108 GiB. Do not edit the files or move the metadata between machines. Re-run the verification steps if anything changes, using a new destination for a rebuild. Stop on any error. Treat sidecar files and manifests as trusted local data.
-
-既存モデルがあれば `models` で照合してください。`download` は不足分を取得する任意のコマンドです。作成先は別の物理SSDにし、120 GiB以上の空きを確保します。Bの作成は初回のみです。
 
 ## 3 · Compare one variable at a time
 
@@ -70,5 +68,3 @@ For the SSD comparison keep `--gpu` and `--schedule` fixed. Repeat in alternatin
 `bounded` uses the same replica files as `stripe`. It adds six aligned 32 MiB scratch buffers and an extra memory copy for successful replica reads. When all slots are occupied the original worker reads from A. A short read, an I/O error or a 240 ms timeout sends the affected request back to A. New requests bypass B for at least 45 s and until every late reader finishes. A late read cannot touch the model buffer. No automatic fallback is possible if A itself fails.
 
 This is a software timeout on waiting for an optional read. It cannot cancel a stuck OS call. Shutdown still waits for outstanding workers. `D_exact` includes completed but discarded replica reads up to the sampling snapshot. `replica_used_bytes` is the subset actually delivered. Neither measures all system I/O. For diagnostics see [the stall analysis](STALLS.md).
-
-GPU枚数・実行方式を固定し、原本のみの `single`、並列読み込みの `stripe`、遅延時に原本から読み直す `bounded` を比較します。後者2つは同じ複製ファイルを使います。異常時は作業ディレクトリに `STOP` ファイルを作ります。出力は `runs` に保存されます。動画だけが不一致ならエンコーダー差の可能性もあるため、RGBとPCMも比較してください。

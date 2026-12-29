@@ -1,6 +1,8 @@
 # Splitting a single MAGI-2 video across two RTX 5090s
 
-[Combined results](COMBINED.md) · [Storage experiment](README.md) · [Run commands](RUN.md) · [Output](sample.mp4) · [Original trials](results.json)
+**English** · [日本語](DUAL-GPU.ja.md)　|　[Overview](README.md) · [Combined results](COMBINED.md) · GPU scheduling · [SSD fallback](STALLS.md) · [Setup](RUN.md)
+
+[Original trials](results.json)
 
 **What changed after the second SSD was already in use?** Both profiles below used two RTX 5090s (32 GB, 400 W each), the same two Gen4 SSDs, 128 GiB RAM and the same video settings. Each run generated one clip.
 
@@ -28,4 +30,4 @@ In trial 3, peak PyTorch allocations were 23.46 and 24.04 GiB. Host weight cache
 
 ## 日本語
 
-同じ動画1本を5090×2で処理する実験です。GPUもSSDも2台のまま、初期版589.05秒から、処理の分担・転送順・キャッシュ配置を変更した版で中央値456.15秒になりました。初回が遅かった回も含みます。SSD並列化の短縮分はこの比較に含みません。5分の目標には届いていません。
+[このページの日本語版を読む](DUAL-GPU.ja.md)

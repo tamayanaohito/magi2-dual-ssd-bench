@@ -1,8 +1,10 @@
 # MAGI-2 on two RTX 5090s · read one model from two SSDs
 
-[日本語](README.ja.md) · [Combined results](COMBINED.md) · [Setup and commands](RUN.md) · [Original measurements](results.json)
+**English** · [日本語](README.ja.md)　|　Overview · [Combined results](COMBINED.md) · [GPU scheduling](DUAL-GPU.md) · [SSD fallback](STALLS.md) · [Setup](RUN.md)
 
-**One clip in 468.14 s** using two 32 GB RTX 5090s capped at 400 W each, two NVMe drives and a 128 GiB host. The two cards process the same frames together. If the secondary SSD exceeds a 240 ms wait, the primary can supply the same blocks. All configurations below produced the same MP4 for this scene.
+[Original measurements](results.json)
+
+**A 5-second video in 7 min 48 s** (468.14 s) using two 32 GB RTX 5090s capped at 400 W each, two NVMe drives and a 128 GiB host. The two cards process the same frames together. If the secondary SSD exceeds a 240 ms wait, the primary can supply the same blocks. All configurations below produced the same MP4 for this scene.
 
 | GPUs | SSD reads | Through MP4 | Completed runs |
 |---|---|---:|---:|
@@ -10,9 +12,9 @@
 | 2 | Parallel, split7 | 456.15 s | 3, median |
 | 2 | Parallel with fallback, split7 | 468.14 s | 3, median |
 
-The 42.2% time reduction compares the first and last **complete configurations**. Scheduling and cache sizes also changed. The fallback threshold was crossed 12 times in the three two-GPU trials. See [all six timings and the limits of the comparison](COMBINED.md).
+The 42.2% time reduction compares the first and last **complete configurations**. Scheduling and cache sizes also changed. All 12 timeouts occurred in the first step of the third run with fallback enabled. See [all six timings and the limits of the comparison](COMBINED.md).
 
-![GPU and SSD parallelism on the same clip, single setup versus combined setup](combined.png)
+![GPU and SSD parallelism on the same clip, single setup versus combined setup](combined.en.png)
 
 ## Separating the effects
 
@@ -35,7 +37,7 @@ Same Windows PC, two RTX 5090s at 400 W each, same early GPU schedule (`mapped`)
 
 **129.47 seconds saved (18.0% less elapsed time).** The total read volume was similar. SSD B handled about 41% of it. Windows volume counters include background activity. Read volume is per render, while the extra disk space required is only **108 GiB**. The result is specific to this workload. Sharing a PCIe uplink, slow drives, thermal limits and a compute-bound renderer can erase the gain.
 
-The SSD reader works upstream of the GPU. The portable example uses only Python. The Windows video benchmark targets RTX 5090 hardware. I have no video speed numbers for other cards. Start with one drive and measure complete renders before adopting this method.
+The SSD reader works upstream of the GPU. The portable example uses only Python. [See the one-GPU chart](STALLS.md) for the fallback results. The Windows video benchmark targets RTX 5090 hardware. I have no video speed numbers for other cards. Start with one drive and measure complete renders before adopting this method.
 
 ## Try the idea without the model
 
@@ -60,7 +62,7 @@ with Reader(source, sidecar) as reader:
 
 Windows, Ryzen 9 9950X, 128 GiB RAM, Kingston KC3000 and HS-SSD-A4000 on separate Gen4 NVMe drives. One red sailboat prompt, seed 12292026, 896×512, 5 s requested (65 frames at 12.5 fps), Euler 16 steps, W4A8, top-k 8, batch 1, no approximate cache. Each timing starts inside a fresh worker before importing PyTorch and ends after MP4 saving. This includes text encoding, denoising, decoding, diagnostic tensor writes and muxing. Setup, model verification and sidecar creation are outside the timer. No cold OS or compiler cache guarantee.
 
-All 14 archived runs have identical SHA-256 records for conditioning, video and audio latents, decoded RGB, PCM and the MP4. This is an exact check for **one input and software stack**. Other prompts, drivers and encoders need independent checks. [verify.py](verify.py) checks the sample and archived records locally. With a run directory it rehashes the actual tensors and encoded file.
+All 14 original runs in [results.json](results.json) have identical SHA-256 records for conditioning, video and audio latents, decoded RGB, PCM and the MP4. This is an exact check for **one input and software stack**. Other prompts, drivers and encoders need independent checks. [verify.py](verify.py) checks the sample and archived records locally. With a run directory it rehashes the actual tensors and encoded file.
 
 ## Credits and terms
 
