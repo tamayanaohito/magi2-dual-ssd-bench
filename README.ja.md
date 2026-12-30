@@ -1,5 +1,7 @@
 # RTX 5090×2でMAGI-2の動画1本を生成する
 
+**GPUが1枚でも試せます。** [SSD並列読み込みツールの使い方](ssd_router/README.ja.md)を公開しました。上流のPR #5に対応しています。以下の旧ベンチマークとは導入手順・測定条件が異なります。
+
 [English](README.md) · **日本語**　|　概要 · [統合結果](COMBINED.ja.md) · [GPUの分担](DUAL-GPU.ja.md) · [SSDの遅延対策](STALLS.ja.md) · [導入手順](RUN.ja.md)
 
 [初期の測定データ](results.json)

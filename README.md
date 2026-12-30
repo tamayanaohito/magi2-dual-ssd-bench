@@ -2,6 +2,8 @@
 
 **English** · [日本語](README.ja.md)　|　Overview · [Combined results](COMBINED.md) · [GPU scheduling](DUAL-GPU.md) · [SSD fallback](STALLS.md) · [Setup](RUN.md)
 
+**Using one or more GPUs with two SSDs?** [Start with the standalone SSD router](ssd_router/README.md). It uses upstream PR #5. The older experiments below have a separate setup and timing data.
+
 [Original measurements](results.json)
 
 **A 5-second video in 7 min 48 s** (468.14 s) using two 32 GB RTX 5090s capped at 400 W each, two NVMe drives and a 128 GiB host. The two cards process the same frames together. If the secondary SSD exceeds a 240 ms wait, the primary can supply the same blocks. All configurations below produced the same MP4 for this scene.

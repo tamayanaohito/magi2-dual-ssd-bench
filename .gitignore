@@ -7,6 +7,8 @@ __pycache__/
 *.pth
 *.partial
 *.even32
+*.replica
+replicas.json
 *.log
 *.pyc
 *.lock
