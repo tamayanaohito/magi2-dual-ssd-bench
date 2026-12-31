@@ -1,8 +1,18 @@
-# MAGI-2 on two RTX 5090s · read one model from two SSDs
+# MAGI-2 on Windows with two SSDs and two RTX 5090s
 
 **English** · [日本語](README.ja.md)　|　Overview · [Combined results](COMBINED.md) · [GPU scheduling](DUAL-GPU.md) · [SSD fallback](STALLS.md) · [Setup](RUN.md)
 
-**Using one or more GPUs with two SSDs?** [Start with the standalone SSD router](ssd_router/README.md). It uses upstream PR #5. The older experiments below have a separate setup and timing data.
+**One 5-second request finished in 6 min 15 s at the median.** Both GPUs worked on the same clip. Filling the transfer buffers directly, separating the SSD queues and changing how the host scheduled transfers cut the median from **385.40 to 374.84 seconds**. All six MP4s matched byte for byte for this prompt and seed.
+
+![Two SSDs feed RAM and two GPUs. The revised render was quicker in each of three pairs.](benchmarks/flow.png)
+
+- **Try two drives, even with one GPU.** The [standalone SSD router](ssd_router/README.md) keeps the original weights intact. Test it with a synthetic tensor first. The new `--readinto` mode is optional.
+- **Inspect the measurements.** The [Windows report](benchmarks/README.md) includes the prompt, timing boundaries, one-drive experiments, checksums and a script to recompute the medians. The timed system used a custom dual-GPU renderer. The standalone router and the earlier runner below do not reproduce that entire stack.
+- **Integrate a reader.** [Merged hook #5](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/5) · [Sampler API #11](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/11) · [Windows buffered fallback #12](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/12). These are independent of the six render timings.
+
+## Earlier benchmark and reference runner
+
+This series used different arithmetic. Compare the rows within each series. The earlier sample and hashes belong to this section.
 
 [Original measurements](results.json)
 

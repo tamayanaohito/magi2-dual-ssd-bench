@@ -17,6 +17,7 @@ def main():
     ap.add_argument("upstream", type=Path)
     ap.add_argument("primary", type=Path, help="Existing scratch directory on primary SSD")
     ap.add_argument("secondary", type=Path, help="Existing scratch directory on secondary SSD")
+    ap.add_argument("--readinto", action="store_true", help="Exercise synchronous replica reads")
     ns = ap.parse_args()
     spec = importlib.util.spec_from_file_location("pread_safetensors",
             ns.upstream / "backend" / "pread_safetensors.py")
@@ -41,7 +42,7 @@ def main():
         prepare(root,target)
         verify(root,target)
         for path in (src,root):
-            with Router(path,target,deadline_ms=2000) as route:
+            with Router(path,target,deadline_ms=2000,readinto=ns.readinto) as route:
                 with reader.PreadSafetensors(path,direct_io=True,direct_read=route) as model:
                     if not model.has_direct_io:
                         raise RuntimeError("Primary filesystem has no direct I/O")
@@ -50,11 +51,13 @@ def main():
                         raise RuntimeError("Tensor bytes differ")
                     if not route.stats["hits"] or not route.stats["primary"]:
                         raise RuntimeError(f"Both paths required, saw {route.stats}")
+                    if ns.readinto and not route.stats["readinto_bytes"]:
+                        raise RuntimeError("No eligible aligned request reached readinto")
                     print("SHA-256 matched", "single" if path==src else "sharded", dict(route.stats))
                     del data
         # A missing replica must still give the exact same result.
         (target/(src.name+".replica")).rename(target/"offline")
-        with Router(root,target) as route:
+        with Router(root,target,readinto=ns.readinto) as route:
             with reader.PreadSafetensors(root,direct_io=True,direct_read=route) as model:
                 data=model.read_tensor_direct("sample")
                 if not route.stats["errors"] or hashlib.sha256(data.numpy()).digest()!=expected.digest():

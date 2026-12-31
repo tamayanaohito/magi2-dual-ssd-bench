@@ -92,6 +92,61 @@ class RouterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ds.Router(self.src,self.dest)
 
+    def test_aligned_and_partial(self):
+        with ds.Router(self.src,self.dest,readinto=True) as r:
+            buf=bytearray(2048)
+            for off in (9216, 23):
+                self.assertEqual(r(self.src,off,buf),len(buf))
+                self.assertEqual(buf,self.data[off:off+len(buf)])
+            self.assertEqual(r.stats["readinto_bytes"],2048)
+            self.assertEqual(r.stats["replica_bytes"],4096)
+
+    def test_sync_corruption(self):
+        stat=self.side.stat()
+        with self.side.open("r+b") as f:
+            f.write(bytes([self.data[0]^1]))
+        os.utime(self.side,ns=(stat.st_atime_ns,stat.st_mtime_ns))
+        with ds.Router(self.src,self.dest,readinto=True) as r:
+            buf=bytearray(1024)
+            self.assertIsNone(r(self.src,0,buf))
+            self.assertEqual(r.stats["errors"],1)
+            self.assertEqual(r.stats["readinto_bytes"],0)
+            self.assertEqual(r.pending,0)
+
+    def test_sync_timeout_and_probe(self):
+        with ds.Router(self.src,self.dest,readinto=True,workers=1) as r:
+            buf=bytearray(1024)
+            with patch.object(ds.time,"monotonic",side_effect=[0.,1.,2.,3.]):
+                self.assertIsNone(r(self.src,0,buf))
+            self.assertEqual(r.stats["late"],1)
+            self.assertEqual(r.pending,0)
+            r.blocked=ds.time.monotonic()-.01
+            with patch.object(ds,"read_into",side_effect=AssertionError("probe must stage")):
+                self.assertEqual(r(self.src,0,buf),len(buf))
+            self.assertEqual(r.stats["recovered"],1)
+            self.assertEqual(buf,self.data[:1024])
+
+    def test_native_binding(self):
+        root=self.base/"native_example"
+        package=root/"backend"
+        package.mkdir(parents=True)
+        (package/"w4a8_ops.py").write_text(
+            "def PreadSafetensors(path, *, direct_read=None): return direct_read\n"
+            "original=PreadSafetensors\n",encoding="utf8")
+        (root/"cli_test.py").write_text(
+            "from native_example.backend import w4a8_ops as ops\n"
+            "def main(argv, *, direct_read=None):\n"
+            "    assert ops.PreadSafetensors is ops.original\n"
+            "    assert argv[0]=='--unet' and argv[2:]==['--seed','42']\n"
+            "    return direct_read(argv[1],0,bytearray(1024))\n",encoding="utf8")
+        try:
+            with ds.Router(self.src,self.dest) as r:
+                self.assertEqual(ds.run_cli(root,self.src,r,["--seed","42"]),1024)
+        finally:
+            for name in list(sys.modules):
+                if name=="native_example" or name.startswith("native_example."):
+                    sys.modules.pop(name)
+
     def test_process_binding_and_cleanup(self):
         # Miniature CLI stub exercises forwarding and restoration on SystemExit.
         root=self.base/"example_engine"
@@ -103,10 +158,11 @@ class RouterTests(unittest.TestCase):
         (root/"cli_test.py").write_text(
             "from example_engine.backend import w4a8_ops as ops\n"
             "import sys\n"
-            "assert sys.argv[1]=='--unet' and sys.argv[3:]==['--seed','42']\n"
-            "buf=bytearray(1024)\n"
-            "assert ops.PreadSafetensors(sys.argv[2])(sys.argv[2],0,buf)==1024\n"
-            "raise SystemExit(0)\n",encoding="utf8")
+            "def main():\n"
+            "    assert sys.argv[1]=='--unet' and sys.argv[3:]==['--seed','42']\n"
+            "    buf=bytearray(1024)\n"
+            "    assert ops.PreadSafetensors(sys.argv[2])(sys.argv[2],0,buf)==1024\n"
+            "    raise SystemExit(0)\n",encoding="utf8")
         old_path,old_argv=sys.path[:],sys.argv
         try:
             with ds.Router(self.src,self.dest) as r:

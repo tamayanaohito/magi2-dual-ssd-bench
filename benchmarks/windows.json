@@ -1,0 +1,286 @@
+{
+  "prompt": "A continuous realistic coastal tracking shot. A small sailboat with a vivid red triangular sail crosses from left to right before a weathered white lighthouse on a rocky headland. The camera pans gently with the boat. Late afternoon light catches the waves, the sail billows and a narrow foamy wake trails behind. Natural location sound of soft surf and wind, no speech or music.",
+  "settings": {
+    "width": 896,
+    "height": 512,
+    "seconds": 5.0,
+    "fps": 12.5,
+    "steps": 16,
+    "top_k": 8,
+    "seed": 12292026,
+    "cache_mode": "Off (Exact)",
+    "batch_size": 1,
+    "sampler_name": "euler",
+    "scheduler": "magi2_shifted",
+    "video_shift": 7.0,
+    "audio_shift": 3.0
+  },
+  "torch": "2.13.0+cu130",
+  "swap": {
+    "vram_preset": "Manual",
+    "experts_per_batch": 64,
+    "token_chunk": 1024,
+    "prefetch": true,
+    "fast_grouped_mm": true,
+    "ram_cache_gb": 92,
+    "vram_cache_gb": 21,
+    "direct_io": true
+  },
+  "dual_ssd": {
+    "A1": {
+      "seconds": 387.75457,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "startup": 14.70923,
+      "sampling": 365.35548,
+      "steady": 20.93946,
+      "GBps": 6.72949,
+      "copyGB": 958.21391,
+      "directGB": 0.0,
+      "late": 0,
+      "stall": 42.75021,
+      "gpu_max": 70,
+      "ssd_max": 61,
+      "RAM": 11.6,
+      "commit": 10.7,
+      "media_min": 60,
+      "media_max": 60
+    },
+    "B1": {
+      "seconds": 374.83989,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "startup": 14.72413,
+      "sampling": 352.5252,
+      "steady": 20.10178,
+      "GBps": 7.01,
+      "copyGB": 1.4764,
+      "directGB": 984.5877,
+      "late": 5,
+      "stall": 34.3934,
+      "gpu_max": 70,
+      "ssd_max": 62,
+      "RAM": 11.7,
+      "commit": 10.1,
+      "media_min": 60,
+      "media_max": 60
+    },
+    "A2": {
+      "seconds": 383.53009,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "startup": 14.39646,
+      "sampling": 362.31586,
+      "steady": 20.77188,
+      "GBps": 6.78378,
+      "copyGB": 957.7106,
+      "directGB": 0.0,
+      "late": 0,
+      "stall": 40.38709,
+      "gpu_max": 70,
+      "ssd_max": 62,
+      "RAM": 11.9,
+      "commit": 10.2,
+      "media_min": 60,
+      "media_max": 60
+    },
+    "B2": {
+      "seconds": 374.40849,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "startup": 14.35335,
+      "sampling": 352.45809,
+      "steady": 20.11594,
+      "GBps": 7.00081,
+      "copyGB": 2.95279,
+      "directGB": 979.85652,
+      "late": 12,
+      "stall": 33.78103,
+      "gpu_max": 70,
+      "ssd_max": 62,
+      "RAM": 11.8,
+      "commit": 10.2,
+      "media_min": 60,
+      "media_max": 60
+    },
+    "A3": {
+      "seconds": 385.39875,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "startup": 14.48194,
+      "sampling": 363.3963,
+      "steady": 20.83355,
+      "GBps": 6.76411,
+      "copyGB": 954.95913,
+      "directGB": 0.0,
+      "late": 10,
+      "stall": 39.91413,
+      "gpu_max": 71,
+      "ssd_max": 61,
+      "RAM": 11.8,
+      "commit": 10.2,
+      "media_min": 60,
+      "media_max": 60
+    },
+    "B3": {
+      "seconds": 376.22321,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "startup": 14.51205,
+      "sampling": 354.2664,
+      "steady": 20.23651,
+      "GBps": 6.96343,
+      "copyGB": 1.4764,
+      "directGB": 985.05746,
+      "late": 5,
+      "stall": 36.58661,
+      "gpu_max": 71,
+      "ssd_max": 62,
+      "RAM": 11.7,
+      "commit": 10.1,
+      "media_min": 60,
+      "media_max": 60
+    }
+  },
+  "single_ssd_fusion": {
+    "baseline": {
+      "seconds": 479.89178,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      }
+    },
+    "fused": {
+      "seconds": 463.56366,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      }
+    }
+  },
+  "single_ssd_start": {
+    "baseline": {
+      "seconds": 466.22702,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "cache_heads": 164,
+      "primary_smart_GB": 2393.473024,
+      "boundary": 24.86177,
+      "steady": 25.3194,
+      "startup_trials": [
+        {
+          "full": true,
+          "boundary": 24.86177,
+          "phase": 11.372972
+        },
+        {
+          "full": false,
+          "boundary": 26.893943,
+          "phase": 11.405957
+        },
+        {
+          "full": false,
+          "boundary": 24.637889,
+          "phase": 11.430620000000001
+        }
+      ]
+    },
+    "eager5": {
+      "seconds": 520.48932,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "cache_heads": 126,
+      "primary_smart_GB": 2762.752512,
+      "boundary": 22.398318,
+      "steady": 29.3022
+    },
+    "rolling1": {
+      "seconds": 465.46135,
+      "sha256": {
+        "mp4": "96900d1a507008633d8f05a3056e48a50f05c40a9a7c9c5e05f2aa22b1fe0c6e",
+        "condition": "d91e8cf365a680bca5742d4cecb48954846b9df882e68b91de00c4ea8458749d",
+        "video_lat": "a2882509a95af5a3b564fa5277fd60110ede3622f32b5d639c8f5999ced118dc",
+        "audio_lat": "a6618fee406c6882ef33ea49d154310a54ab4bf88dcb9e76baaf7ed244ab81c9",
+        "rgb": "f9228d2765308d6083e4ae110020ea35b351964dd8d65c6517da48835b510b1e",
+        "pcm": "9c27701e9adc4afe11fbb6e85c1d379020e85dcef63a7b6e16ded24fd29871b5"
+      },
+      "cache_heads": 164,
+      "primary_smart_GB": 2393.92256,
+      "boundary": 22.101859,
+      "steady": 25.4337,
+      "startup_trials": [
+        {
+          "full": true,
+          "boundary": 22.101859,
+          "phase": 8.537230000000001
+        },
+        {
+          "full": false,
+          "boundary": 22.551048,
+          "phase": 9.075395000000002
+        },
+        {
+          "full": false,
+          "boundary": 22.170285,
+          "phase": 8.642702
+        }
+      ]
+    }
+  }
+}

@@ -22,6 +22,8 @@ Use two existing writable scratch folders. The check creates temporary files (~1
 
 ### What was tested
 
+The updated router passed 12 CPU tests. On Windows, using two scratch directories on the same NTFS volume, both modes passed the single-file, indexed and missing-replica checks with the actual reader. To run the second set, use `python check_direct.py $up C:\Temp D:\Temp --readinto`. This validates the bytes, even where there is no second physical drive.
+
 On Windows with upstream `ec71ad3`, eight CPU tests passed and the CLI loaded its help screen. The separate real reader check used two Gen4 SSDs. Replica reads served 52 MiB for a single file and 48 MiB through the shard index in one run. The original path supplied the rest. Both tensor hashes matched, including a third read after removing the replica. The hit count depends on scheduling. This checks data integrity, not video generation speed. The new launcher has not been timed end to end on a full checkpoint.
 
 ## Prepare a model once
@@ -56,6 +58,18 @@ This binds the callback to the upstream W4A8 reader only for this CLI process. N
 - After a timeout the adapter stops routing until late reads finish and a 1.5 s cooldown passes. One probe then gets up to 90 ms. Repeated probe timeouts double the cooldown up to 12 s. Read or checksum failures trigger 45 s of fallback. The worker only owns private bytes and cannot overwrite the original reader's buffer after a timeout. Shutdown waits for running OS reads, so the timeout does not guarantee a bounded exit time.
 - Compare with and without the adapter using the same engine, seed, input, batch, caching, resolution, scheduler and output settings. Alternate order and compare medians through completed MP4, plus decoded frames and audio. A different MP4 hash can also reflect container metadata.
 - [Earlier timing data](../STALLS.md) came from a separate custom adapter and GPU pipeline. Those numbers are **not measurements of this new launcher**. No speedup is guaranteed.
+
+## Optional synchronous reads
+
+After preparing the replica, try the same command with a fresh output name.
+
+```powershell
+python dual_ssd.py run $model $copy --upstream $up --readinto -- --prompt "A small sailboat crossing a bay" --seed 42 --seconds 5 --output sync.mp4
+```
+
+For ranges aligned to whole 1 MiB verification blocks, the calling thread reads into the final host buffer, checks each hash and counts accepted bytes in `readinto_bytes`. Partial units and recovery probes keep using private buffers. A synchronous read can outlast the deadline. The router waits for it to finish before returning control. On failure or timeout the destination may be dirty. The upstream reader must overwrite the entire range from the primary on `None`. Keep the staged default if prompt fallback matters more than avoiding a copy. Neither path bypasses the replica filesystem cache.
+
+When [#11](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/11) is present, the launcher supplies the callback to one CLI call. On a reader-only [#5](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/5) checkout the compatibility path temporarily replaces the reader symbol and arguments. Use a dedicated process. [#12](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/12) concerns a separate buffered path and is optional.
 
 ## Python API
 

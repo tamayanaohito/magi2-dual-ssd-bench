@@ -9,7 +9,6 @@ import json
 import math
 import os
 from pathlib import Path
-import runpy
 import shutil
 import sys
 import threading
@@ -151,18 +150,31 @@ def read_copy(side, rec, pos, size):
     return memoryview(data)[pos%UNIT:pos%UNIT+size]
 
 
+def read_into(side, rec, pos, dst):
+    """Synchronous only. On failure the primary must overwrite the whole range."""
+    with side.open("rb", buffering=0) as f:
+        if identity(os.fstat(f.fileno())) != rec["dst"]:
+            raise OSError("Replica changed")
+        f.seek(pos)
+        if f.readinto(dst) != len(dst):
+            raise OSError("Short replica read")
+    if hashes(dst) != rec["sha256"][pos//UNIT:(pos+len(dst))//UNIT]:
+        raise OSError("Corrupt replica read")
+
+
 class Router:
     """Thread-safe callback for PreadSafetensors(direct_read=...)."""
 
-    def __init__(self, source, target, workers=6, deadline_ms=240, cooldown=1.5):
+    def __init__(self, source, target, workers=6, deadline_ms=240, cooldown=1.5, *, readinto=False):
         if (not 1 <= workers <= 32 or not math.isfinite(deadline_ms) or
                 not math.isfinite(cooldown) or min(deadline_ms, cooldown) <= 0):
             raise ValueError("Use 1..32 workers and finite positive time limits")
         self.files = catalog(source, target)
         self.deadline = deadline_ms / 1000
+        self.readinto = readinto
         self.cooldown = cooldown
         self.stats = Counter(primary=0, hits=0, replica_bytes=0, late=0, errors=0,
-                             cooling=0, saturated=0, probes=0, recovered=0)
+                             readinto_bytes=0, cooling=0, saturated=0, probes=0, recovered=0)
         self.pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="replica")
         self.slots = threading.BoundedSemaphore(workers)
         self.lock = threading.Lock()
@@ -201,9 +213,19 @@ class Router:
         try:
             if stamp(p) != rec["src"]:
                 raise ValueError("Primary changed while in use; stop and rebuild")
-            job = self.pool.submit(read_copy, side, rec, block//2*STRIPE+inner, n)
+            pos = block//2*STRIPE + inner
+            direct = self.readinto and not probe and pos % UNIT == n % UNIT == 0
+            job = None
             try:
-                data = job.result(timeout=min(.090, self.deadline) if probe else self.deadline)
+                if direct:
+                    # A live read owns dst until it finishes, even after the deadline.
+                    start = time.monotonic()
+                    read_into(side, rec, pos, dst)
+                    if time.monotonic() - start > self.deadline:
+                        raise TimeoutError("Late synchronous replica read")
+                else:
+                    job = self.pool.submit(read_copy, side, rec, pos, n)
+                    data = job.result(timeout=min(.090, self.deadline) if probe else self.deadline)
             except (TimeoutError, OSError) as error:
                 late = isinstance(error, TimeoutError)
                 with self.lock:
@@ -213,12 +235,17 @@ class Router:
                         self.failures = min(self.failures+1, 3)
                     delay = self.cooldown * 2**self.failures if late else 45.
                     self.blocked = max(self.blocked, time.monotonic()+delay)
-                    self.pending += 1
-                release = False
-                job.add_done_callback(self._drained)
+                    if job is not None:
+                        self.pending += 1
+                if job is not None:
+                    release = False
+                    job.add_done_callback(self._drained)
                 return None
-            dst[:] = data
+            if not direct:
+                dst[:] = data
             with self.lock:
+                if direct:
+                    self.stats["readinto_bytes"] += n
                 self.stats["hits"] += 1
                 self.stats["replica_bytes"] += n
                 if probe and generation == self.generation:
@@ -260,10 +287,17 @@ def run_cli(root, source, route, args):
             kw.setdefault("direct_read", route)
             return reader(*a, **kw)
 
-        sys.argv = [str(root / "cli_test.py"), "--unet", str(Path(source).resolve()), *args]
+        cli = importlib.import_module(root.name + ".cli_test")
+        if Path(cli.__file__).resolve() != root / "cli_test.py":
+            raise ImportError("Conflicting CLI module")
+        argv = ["--unet", str(Path(source).resolve()), *args]
+        if "direct_read" in inspect.signature(cli.main).parameters:
+            return cli.main(argv, direct_read=route)
+        # Compatibility with the original reader-only hook in PR #5.
+        sys.argv = [str(root / "cli_test.py"), *argv]
         ops.PreadSafetensors = routed
         try:
-            runpy.run_path(sys.argv[0], run_name="__main__")
+            return cli.main()
         finally:
             ops.PreadSafetensors = reader
     finally:
@@ -280,16 +314,18 @@ def main(argv=None):
     ap.add_argument("--upstream", type=Path, help="Upstream checkout for run; put CLI flags after --")
     ap.add_argument("--deadline-ms", type=float, default=240.)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--readinto", action="store_true",
+                    help="Read whole verification blocks synchronously into the destination")
     ns = ap.parse_args(argv[:split])
     if ns.command != "run":
-        if split < len(argv):
-            ap.error("Only run accepts arguments after --")
+        if split < len(argv) or ns.readinto:
+            ap.error("Only run accepts --readinto or arguments after --")
         return {"plan": plan, "prepare": prepare, "verify": verify}[ns.command](ns.source, ns.target)
     if not ns.upstream:
         ap.error("run needs --upstream")
-    with Router(ns.source, ns.target, ns.workers, ns.deadline_ms) as route:
+    with Router(ns.source, ns.target, ns.workers, ns.deadline_ms, readinto=ns.readinto) as route:
         try:
-            run_cli(ns.upstream, ns.source, route, argv[split+1:])
+            return run_cli(ns.upstream, ns.source, route, argv[split+1:])
         finally:
             print("SSD router", json.dumps(route.stats, sort_keys=True), file=sys.stderr)
             if not route.stats["hits"]:
@@ -298,6 +334,6 @@ def main(argv=None):
 
 if __name__ == "__main__":
     try:
-        main()
+        raise SystemExit(main())
     except (ValueError, OSError, KeyError, RuntimeError, ImportError) as error:
         raise SystemExit(str(error)) from error

@@ -1,8 +1,18 @@
-# RTX 5090×2でMAGI-2の動画1本を生成する
-
-**GPUが1枚でも試せます。** [SSD並列読み込みツールの使い方](ssd_router/README.ja.md)を公開しました。上流のPR #5に対応しています。以下の旧ベンチマークとは導入手順・測定条件が異なります。
+# WindowsでMAGI-2を高速化する　SSD 2台とRTX 5090 2枚の使い方
 
 [English](README.md) · **日本語**　|　概要 · [統合結果](COMBINED.ja.md) · [GPUの分担](DUAL-GPU.ja.md) · [SSDの遅延対策](STALLS.ja.md) · [導入手順](RUN.ja.md)
+
+**5秒指定の動画1本を、中央値6分15秒で生成しました。** 2枚のGPUが同じ動画を分担します。SSDから転送先に直接読み込み、SSDごとに読み込み待ちを分け、GPUへの転送処理を見直すと、中央値は **385.40秒から374.84秒** に短縮しました。同じ指示文とシードで生成した6本のMP4はバイト単位で一致しました。
+
+![SSDからRAMを経由してGPUに重みを渡す仕組みと、全3組で改修版の時間が短くなった実測結果](benchmarks/flow.ja.png)
+
+- **GPUが1枚でも試せます。** [SSD並列読み込みツール](ssd_router/README.ja.md)は原本を維持します。まずはモデル不要の動作確認から始めてください。新しい直接読み込みモードは `--readinto` で選べます。
+- **数字を確かめたい方へ。** [Windows実測レポート](benchmarks/README.ja.md)に指示文、計測区間、SSD 1台での追加実験、照合値、中央値の再計算手順を掲載しました。上の時間は専用の2枚構成での記録です。公開ツールや下記の旧版だけでは構成全体を再現できません。
+- **開発者向け。** [採用済みの読み込み機能 #5](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/5)・[生成処理から指定するAPI #11](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/11)・[Windowsの通常読み込み改善 #12](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/12)。各PRの検証は動画6本の測定と別に行いました。
+
+## 旧版の測定と公開実装
+
+ここからは演算方式が異なる初期の実験です。サンプル動画と照合値はこの旧版のものです。速度や出力の比較は各実験内で行ってください。
 
 [初期の測定データ](results.json)
 
