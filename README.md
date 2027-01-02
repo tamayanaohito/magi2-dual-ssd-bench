@@ -4,19 +4,6 @@
 
 [Adaptive routing and measurements](ssd_router/ADAPTIVE.md) explains how to move new requests toward either drive as read times change.
 
-## Does calibration speed up a dual-GPU render?
-
-**We kept the existing reader on this system.** The calibrated build took 56.98 seconds longer at the median (14.6%) for a five-second request. SHA-256 matched across all six renders for the 65 RGB frames, PCM audio and MP4.
-
-| Seconds through MP4 export | Run 1 | Run 2 | Run 3 | Median |
-|---|---:|---:|---:|---:|
-| Existing partial replica | 437.13 | 390.28 | 352.08 | **390.28** |
-| Calibrated full mirror | 441.67 | 449.62 | 447.26 | **447.26** |
-
-Windows, Ryzen 9 9950X, 128 GB RAM, two RTX 5090s capped at 400 W each, a 2 TB KC3000 and a 4 TB A4000. Both GPUs shared one 896×512 render with 16 steps and the same seed. A 57 ms deadline selected with 4 MiB requests led to frequent timeouts in the 32 MiB renderer. Check the complete workload before switching. [Method and results](ssd_router/RESULTS.md#dual-gpu) · [Six runs in CSV](ssd_router/render.csv)
-
-## Earlier GPU transfer comparison
-
 **One 5-second request finished in 6 min 15 s at the median.** Both GPUs worked on the same clip. Filling the transfer buffers directly, separating the SSD queues and changing how the host scheduled transfers cut the median from **385.40 to 374.84 seconds**. All six MP4s matched byte for byte for this prompt and seed.
 
 ![Two SSDs feed RAM and two GPUs. The revised render was quicker in each of three pairs.](benchmarks/flow.png)

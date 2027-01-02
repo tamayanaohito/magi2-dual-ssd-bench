@@ -30,7 +30,6 @@ def main():
     parser.add_argument("--rows", type=int, default=2048)
     parser.add_argument("--delay-ms", type=float, default=30)
     parser.add_argument("--repeat", type=int, default=3)
-    parser.add_argument("--profile", type=Path, help="Also measure the calibrated choice")
     ns = parser.parse_args()
     if min(ns.rows, ns.repeat, ns.delay_ms) <= 0:
         parser.error("Expected positive rows, repeats and delay")
@@ -63,11 +62,8 @@ def main():
                 injected_ms=0, seconds=duration, tensor_bytes=size, sha256=digest,
                 primary_bytes=size, replica_bytes=0, late=0, errors=0)), flush=True)
         modes = ["fixed", "adaptive"] if rep % 2 else ["adaptive", "fixed"]
-        if ns.profile:
-            modes.insert(rep % 3, "calibrated")
         for mode in modes:
-            with ds.Router(ns.primary, ns.secondary, workers=12, adaptive=mode=="adaptive",
-                           profile=ns.profile if mode=="calibrated" else None) as route, \
+            with ds.Router(ns.primary, ns.secondary, workers=12, adaptive=mode=="adaptive") as route, \
                  reader.PreadSafetensors(ns.primary, direct_io=True, direct_read=route,
                                          on_primary_read=route.on_primary_read) as model:
                 shard = model._get_shard(ns.tensor)
@@ -75,7 +71,7 @@ def main():
                     raise ValueError("Use a full mirror")
                 # Process-local delays inside the measured operations. No device changes.
                 obj, attr = (shard, "_get_win_direct_handle") if os.name == "nt" else (os, "preadv")
-                phases = ("normal",) if route.primary_only else ("normal", "primary_slow", "replica_slow", "return")
+                phases = ("normal", "primary_slow", "replica_slow", "return")
                 for phase in phases:
                     before = route.stats.copy()
                     delay = ns.delay_ms / 1000
@@ -86,7 +82,7 @@ def main():
                     counts = route.stats - before
                     if length != size or digest != expected:
                         raise RuntimeError("Tensor differs from native reader")
-                    if (not counts["hits"] and not route.primary_only) or not counts["primary_reads"]:
+                    if not counts["hits"] or not counts["primary_reads"]:
                         raise RuntimeError("Both paths required")
                     print(json.dumps(dict(rep=rep, kind=mode, phase=phase,
                         injected_ms=ns.delay_ms if phase.endswith("_slow") else 0,

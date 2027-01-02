@@ -173,25 +173,6 @@ def read_into(side, rec, pos, dst):
         raise InvalidReplica("Corrupt replica read")
 
 
-def profile_id(target):
-    root = Path(target).resolve(strict=True)
-    digest = hashlib.sha256((root / INDEX).read_bytes()).hexdigest()
-    return [sys.platform, root.stat().st_dev, digest]
-
-
-def load_profile(path, target):
-    p = json.loads(Path(path).read_text(encoding="utf8"))
-    if not isinstance(p, dict) or p.get("version") != 1 or p.get("id") != profile_id(target):
-        raise ValueError("Profile mismatch. Recalibrate this mirror.")
-    costs = p.get("seconds_per_mib")
-    if (type(p.get("workers")) is not int or p["workers"] not in (0, 1, 4, 12)
-            or type(p.get("deadline_ms")) is not int or not 32 <= p["deadline_ms"] <= 240
-            or not isinstance(costs, list) or len(costs) != 2
-            or not all(type(v) in (int, float) and 0 < v <= 60 for v in costs)):
-        raise ValueError("Invalid calibration values")
-    return p
-
-
 class Balance:
     """Per-reader feedback, protected by the caller's lock. No global device names."""
 
@@ -263,17 +244,7 @@ class Router:
     """Thread-safe callback for PreadSafetensors(direct_read=...)."""
 
     def __init__(self, source, target, workers=6, deadline_ms=240, cooldown=1.5, *,
-                 readinto=False, adaptive=False, profile=None):
-        self.primary_only = False
-        self.nominal = None
-        if profile is not None:
-            if readinto:
-                raise ValueError("Calibrated profiles use staged reads")
-            config = load_profile(profile, target)
-            self.primary_only = config["workers"] == 0
-            workers = config["workers"] or 1
-            deadline_ms = config["deadline_ms"]
-            adaptive = not self.primary_only
+                 readinto=False, adaptive=False):
         if (not 1 <= workers <= 32 or not math.isfinite(deadline_ms) or
                 not math.isfinite(cooldown) or min(deadline_ms, cooldown) <= 0):
             raise ValueError("Use 1..32 workers and finite positive time limits")
@@ -287,13 +258,6 @@ class Router:
                                for p, item in self.files.items()})
         self.balance = Balance() if adaptive else None
         self.worker = threading.local()
-        if profile is not None and self.balance:
-            self.balance.cost = config["seconds_per_mib"][:]
-            self.balance.window = workers
-            self.nominal = workers
-            # A steady-state optimum of one worker must not lock out the
-            # faster path when the primary later stalls. Threads start lazily.
-            workers = 12
         self.deadline = deadline_ms / 1000
         self.readinto = readinto
         self.cooldown = cooldown
@@ -337,8 +301,6 @@ class Router:
         return min(self.deadline, estimate * 2**self.failures)
 
     def __call__(self, path, offset, dst):
-        if self.primary_only:
-            return None
         # Native fallback is synchronous on this same upstream worker. Its
         # next job retires an abandoned sample even if a read raised.
         if self.balance and getattr(self.worker, "waiting", False):
@@ -385,12 +347,6 @@ class Router:
             if self.balance and self.balance.at_limit():
                 self.stats["throttled"] += 1
                 return None
-            if self.nominal and b.active >= self.nominal:
-                primary, replica = b.cost
-                if primary < 2 * replica or b.ramp < 1.:
-                    self.stats["throttled"] += 1
-                    return None
-                self.stats["burst"] += 1
             if self.balance and not self.blocked and not self.balance.select(mirror):
                 self.stats["balanced_primary"] += 1
                 return None
@@ -508,9 +464,6 @@ def run_cli(root, source, route, args):
         if Path(cli.__file__).resolve() != root / "cli_test.py":
             raise ImportError("Conflicting CLI module")
         argv = ["--unet", str(Path(source).resolve()), *args]
-        if route.primary_only:
-            print("Calibration selected native reads", file=sys.stderr)
-            return cli.main(argv)
         if route.balance:
             if "on_primary_read" not in inspect.signature(cli.main).parameters:
                 raise RuntimeError("--adaptive requires the upstream on_primary_read hook")
@@ -537,7 +490,6 @@ def main(argv=None):
     ap.add_argument("target", type=Path, help="Dedicated replica directory on another SSD")
     ap.add_argument("--upstream", type=Path, help="Upstream checkout for run; put CLI flags after --")
     ap.add_argument("--deadline-ms", type=float)
-    ap.add_argument("--profile", type=Path, help="Apply the profile saved by calibrate.py")
     ap.add_argument("--mirror", action="store_true",
                     help="For plan/prepare: replicate all bytes, including partial stripes")
     ap.add_argument("--workers", type=int)
@@ -547,7 +499,7 @@ def main(argv=None):
                     help="Read whole verification blocks synchronously into the destination")
     ns = ap.parse_args(argv[:split])
     if ns.command != "run":
-        if split < len(argv) or ns.readinto or ns.adaptive or ns.profile:
+        if split < len(argv) or ns.readinto or ns.adaptive:
             ap.error("Only run accepts --adaptive, --readinto or arguments after --")
         if ns.command == "verify":
             if ns.mirror:
@@ -559,17 +511,15 @@ def main(argv=None):
         ap.error("run detects the layout automatically")
     if not ns.upstream:
         ap.error("run needs --upstream")
-    if ns.profile and (ns.workers is not None or ns.deadline_ms is not None or ns.readinto or ns.adaptive):
-        ap.error("--profile replaces --workers, --deadline-ms, --adaptive and --readinto")
     workers = ns.workers if ns.workers is not None else (12 if ns.adaptive else 6)
     deadline = ns.deadline_ms if ns.deadline_ms is not None else 240.
     with Router(ns.source, ns.target, workers, deadline, readinto=ns.readinto,
-                adaptive=ns.adaptive, profile=ns.profile) as route:
+                adaptive=ns.adaptive) as route:
         try:
             return run_cli(ns.upstream, ns.source, route, argv[split+1:])
         finally:
             print("SSD router", json.dumps(route.stats, sort_keys=True), file=sys.stderr)
-            if not route.primary_only and not route.stats["hits"]:
+            if not route.stats["hits"]:
                 print("No replica hits. Do not count this as a dual-SSD run.", file=sys.stderr)
 
 
