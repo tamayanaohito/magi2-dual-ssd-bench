@@ -2,6 +2,8 @@
 
 **English** · [日本語](README.ja.md) · [Project and earlier measurements](../README.md)
 
+[Adaptive routing and measurements](ADAPTIVE.md) explains how to move new requests toward either drive as read times change.
+
 This optional CLI adapter uses [MAGI-2-ComfyUI PR #5](https://github.com/alisson-anjos/MAGI-2-ComfyUI/pull/5). Keep the complete model on SSD 1. Put a verified copy of alternating 32 MiB blocks on SSD 2. While MAGI-2 reads multiple chunks at once, both drives can supply data. If SSD 2 stalls, the original file can still supply those bytes.
 
 It works independently of GPU scheduling. A single GPU is enough to try the adapter if your normal MAGI-2 install already runs. It has no GPU-specific kernels. Hardware compatibility still depends on the upstream engine.
@@ -22,9 +24,9 @@ Use two existing writable scratch folders. The check creates temporary files (~1
 
 ### What was tested
 
-The updated router passed 12 CPU tests. On Windows, using two scratch directories on the same NTFS volume, both modes passed the single-file, indexed and missing-replica checks with the actual reader. To run the second set, use `python check_direct.py $up C:\Temp D:\Temp --readinto`. This validates the bytes, even where there is no second physical drive.
+An earlier revision passed 12 CPU tests. On Windows, using two scratch directories on the same NTFS volume, both modes passed the single-file, indexed and missing-replica checks with the actual reader. To run the second set, use `python check_direct.py $up C:\Temp D:\Temp --readinto`. This validates the bytes, even where there is no second physical drive.
 
-On Windows with upstream `ec71ad3`, eight CPU tests passed and the CLI loaded its help screen. The separate real reader check used two Gen4 SSDs. Replica reads served 52 MiB for a single file and 48 MiB through the shard index in one run. The original path supplied the rest. Both tensor hashes matched, including a third read after removing the replica. The hit count depends on scheduling. This checks data integrity, not video generation speed. The new launcher has not been timed end to end on a full checkpoint.
+On Windows with upstream `ec71ad3`, eight CPU tests passed and the CLI loaded its help screen. The separate real reader check used two Gen4 SSDs. Replica reads served 52 MiB for a single file and 48 MiB through the shard index in one run. The original path supplied the rest. Both tensor hashes matched, including a third read after removing the replica. The hit count depends on scheduling. This checks data integrity, not video generation speed. [Later end-to-end results with alternating stripes](https://github.com/alisson-anjos/MAGI-2-ComfyUI/issues/7).
 
 ## Prepare a model once
 
@@ -52,10 +54,10 @@ python dual_ssd.py run $model $copy --upstream $up -- --prompt "A small sailboat
 
 This binds the callback to the upstream W4A8 reader only for this CLI process. No ComfyUI files are edited. Launching the GUI separately will not enable it. To disable, return to the ordinary upstream command. After all readers exit you can remove the dedicated replica folder. Keep the originals.
 
-**Read the counters.** `hits` and `replica_bytes` count verified data actually supplied by SSD 2's file. Zero hits means no routing benefit. Buffered operations, out-of-range or crossing requests, and padded tails use the primary. The replica uses ordinary file reads, so OS caching can affect physical I/O. Measure actual disk traffic separately.
+**Read the counters.** `hits` and `replica_bytes` count verified data actually supplied by SSD 2's file. Zero hits means no routing benefit. Buffered operations, out-of-range requests and padded tails use the primary. Alternating copies also exclude requests crossing stripe boundaries. The replica uses ordinary file reads, so OS caching can affect physical I/O. Measure actual disk traffic separately.
 
 - Defaults are six replica workers and a 240 ms wait per eligible request. Set e.g. `--deadline-ms 145 --workers 4` before the separator to tune. When all workers are busy, requests immediately use the primary.
-- After a timeout the adapter stops routing until late reads finish and a 1.5 s cooldown passes. One probe then gets up to 90 ms. Repeated probe timeouts double the cooldown up to 12 s. Read or checksum failures trigger 45 s of fallback. The worker only owns private bytes and cannot overwrite the original reader's buffer after a timeout. Shutdown waits for running OS reads, so the timeout does not guarantee a bounded exit time.
+- In fixed mode, after a timeout the adapter stops routing until late reads finish and a 1.5 s cooldown passes. One probe then gets up to 90 ms. Repeated probe timeouts double the cooldown up to 12 s. After three failed probes the full deadline is available. Missing or corrupt copies are skipped per file for this process. Other I/O failures trigger 45 s of fallback. The worker only owns private bytes and cannot overwrite the original reader's buffer after a timeout. Shutdown waits for running OS reads, so the timeout does not guarantee a bounded exit time.
 - Compare with and without the adapter using the same engine, seed, input, batch, caching, resolution, scheduler and output settings. Alternate order and compare medians through completed MP4, plus decoded frames and audio. A different MP4 hash can also reflect container metadata.
 - [Earlier timing data](../STALLS.md) came from a separate custom adapter and GPU pipeline. Those numbers are **not measurements of this new launcher**. No speedup is guaranteed.
 

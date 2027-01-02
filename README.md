@@ -2,6 +2,8 @@
 
 **English** · [日本語](README.ja.md)　|　Overview · [Combined results](COMBINED.md) · [GPU scheduling](DUAL-GPU.md) · [SSD fallback](STALLS.md) · [Setup](RUN.md)
 
+[Adaptive routing and measurements](ssd_router/ADAPTIVE.md) explains how to move new requests toward either drive as read times change.
+
 **One 5-second request finished in 6 min 15 s at the median.** Both GPUs worked on the same clip. Filling the transfer buffers directly, separating the SSD queues and changing how the host scheduled transfers cut the median from **385.40 to 374.84 seconds**. All six MP4s matched byte for byte for this prompt and seed.
 
 ![Two SSDs feed RAM and two GPUs. The revised render was quicker in each of three pairs.](benchmarks/flow.png)
