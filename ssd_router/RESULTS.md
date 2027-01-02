@@ -43,3 +43,41 @@ In a separate 2 GiB synthetic test the Gen4 device counters showed cached data. 
 One early adaptive build completed an offline W4A8 render on one RTX 5090 at 400 W with the proposed upstream reader, 896×512, 5 s requested, 16 steps, seed 12292026, RAM/VRAM cache 80/14 GiB. CLI wall time was 1,055.09 s. All 65 frames and stereo audio decoded. The replica supplied 927,460,888,576 bytes with two late requests and no reported errors. This run preceded the concurrency limits and calibration changes. There is no matched end-to-end comparison or visual equivalence claim.
 
 上流の計測機能と初期の自動配分版でRTX 5090を1枚、400Wで使用。5秒指定の動画が1,055.09秒で完成し、65フレームとステレオ音声の全デコードを確認しました。複製側の期限超過は2件、エラーは0件。最終版の同時数制御と測定機能を加える前の完走試験で、動画全体の高速化や同等画質は未判定です。
+
+<a id="dual-gpu"></a>
+## Two RTX 5090s · 2枚で1本を生成
+
+[Six runs · 全測定値](render.csv) · [Prompt · 指示文](../benchmarks/windows.json) · [Router code · 測定版](https://github.com/tamayanaohito/magi2-dual-ssd-bench/tree/60cfd2e0656282583650795041eb0853b61cead1/ssd_router)
+
+| Median · 中央値 | A · Existing / 現行 | B · Calibrated / 自動設定 |
+|---|---:|---:|
+| Startup to sampling · 初期処理 (s) | 20.01 | 15.76 |
+| Sampling · サンプリング (s) | 362.60 | 421.30 |
+| Decode and export · 後処理 (s) | 7.77 | 7.84 |
+| Full render · MP4保存まで (s) | 390.28 | 447.26 |
+| Accepted replica payload · 複製側から採用 (GiB) | 632.69 | 191.91 |
+
+Windows, 9950X, 128 GB RAM, two 400 W RTX 5090s, KC3000 2 TB and HS-SSD-A4000 4 TB. Custom W4A8 renderer, Mamad Attention, 7+9 head split, Euler, 16 steps, top-k 8, 896×512, 12.5 fps, 5 s requested, seed 12292026. Fresh process per clip in order A1 B1 B2 A2 A3 B3. The timer starts before model imports and stops after MP4 export. Mirror creation, calibration, idle checks and output validation are outside it. Each row has its own median. No OS cache flush. The first A run followed a 256.09 GiB mirror build and calibration. The second pair reversed the order.
+
+- **A** uses a partial replica, direct reads with a 100 ms deadline and smaller recovery probes. **B** uses the public router in a local adapter with a full mirror, private staging and SHA-256 checks per MiB. Both use 32 MiB jobs across two six-thread queues. This compares complete reader configurations. It cannot separate the cost of copying, hashing, placement or scheduling.
+- Calibration on 128 MiB regions with 4 MiB requests selected 12 replica workers and 57 ms. Median read time was 29.49 ms on the original alone and 22.32 ms with 12 workers. With the renderer's larger requests B logged 1,987 / 2,038 / 1,752 timeouts per clip. A and B count deadlines differently. Both fell back to the original and recorded zero read errors.
+- All six outputs matched the same reference for conditioning, latents, RGB, PCM and MP4. Every export decoded successfully. This checks one prompt and seed. Three pairs on a single system do not predict results on other drives.
+
+同じ入力・シードで毎回新しいプロセスを起動し、現行→自動、自動→現行、現行→自動の順に生成しました。W4A8、Mamad Attention、7＋9分割、Euler 16ステップ、top-k 8、896×512、12.5fps、5秒指定、シード12292026です。計測はモデル関連の読み込み前からMP4保存まで。複製作成、キャリブレーション、空き確認、出力検査は除外し、各行ごとに中央値を求めました。OSのキャッシュは消去していません。最初の現行版は256.09GiBの複製作成と自動測定の直後でした。
+
+- 現行版は重みの一部を複製し、直接読み込み、100msの期限と小さい読み込みでの復帰確認を使います。自動設定版は全量を複製し、一時バッファで1MiBごとにSHA-256を確認してから転送します。両方とも生成時は32MiB単位、6スレッドずつの2キューです。複製範囲や検算、転送方法も変わるため、振り分けだけの効果は分離できません。
+- 4MiB単位で128MiBを読む自動測定の中央値は原本単独29.49ms、12ワーカーで22.32msでした。選ばれた57msの期限を動画生成に使うと、自動設定版で各回1,987 / 2,038 / 1,752件の期限超過を記録しました。両方式の期限の数え方は異なります。いずれも原本から読み直せて、読み込みエラーは0件でした。
+- 6本すべてで入力テンソル、映像・音声の潜在表現、RGB、PCM、MP4が基準に一致し、全編をデコードできました。1台のPC、1種類の指示とシード、各3回での結果です。
+
+### Request size check · 読み込み単位の追加検証
+
+We kept the 57 ms profile and used the upstream reader with one 12-thread pool and no GPU. Each run read a different 1 GiB region, verified its SHA-256 blocks and checked device counters. Order in MiB was 4, 32, 32, 4, 4, 32.
+
+| Request · 単位 | 1 GiB median · 中央値 | Timeouts per run · 各回の期限超過 | Median accepted replica data · 複製側採用量の中央値 |
+|---|---:|---:|---:|
+| 4 MiB | 141.57 ms | 0 / 0 / 0 | 432 MiB |
+| 32 MiB | 140.46 ms | 4 / 3 / 6 | 160 MiB |
+
+The larger requests missed deadlines more often, while the median time to read 1 GiB was similar. Timing a short read cannot establish how much of the render slowdown came from the deadline. Calibrate with the request size and queues used by the renderer, then time a complete clip.
+
+GPUを使わず、上流リーダーの12スレッドの単一キューで同じ57ms設定を使いました。4、32、32、4、4、32MiBの順に毎回異なる1GiB領域を読み、ブロックのSHA-256と実ドライブの読み取り量を確認しました。32MiBで期限超過が増えても、1GiBの所要時間はほぼ同じです。動画の遅れの何秒分が期限設定によるものかは未確定です。実際の読み込み単位とキュー構成に合わせた測定に加え、動画の保存まで確認することを勧めます。
